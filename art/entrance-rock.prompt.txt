@@ -1,0 +1,5 @@
+Mode: built-in image_gen, generated sprite using existing cave as style reference.
+Reference: public/deep-sea-cave.png
+Output: public/entrance-rock.webp (640px wide, alpha retained)
+
+Use case: illustration-story. Asset type: transparent 2D game obstacle sprite. Reference image is STYLE AND PALETTE ONLY, not an edit target. Create one broad rounded angular underwater boulder, matching the simple hand-painted faceted blue stones around the cave in the reference. Three-quarter frontal view, flat resting base, asymmetric top with a broad light slate-blue face and darker navy side planes. It must be clearly readable over a dark underwater scene at 180px wide, brighter than the reference background rocks but no glow. Width about 1.35 times height. Rock fills most of the frame, small transparent margin. Genuinely transparent alpha background. No ground, no cast shadow baked in, no other rocks, no seaweed, no cave, no characters, no UI, no text. Restrained matte painted shapes, not photorealistic, no glossy 3D shading, no thick outline.

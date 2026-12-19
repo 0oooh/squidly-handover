@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><base href="../"><title>Journey map viewport test</title>
+<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="src/journey-map.css"></head><body>
+<script type="module">
+import { attachJourneyMap } from './src/journey-map.js'
+import { journeyDevEnabled } from './src/journey-dev.js'
+if (!location.search) {
+  document.body.style.cssText = 'display:flex;flex-wrap:wrap;gap:24px;padding:24px;background:#111;overflow:auto;align-items:flex-start'
+  for (const [width, height] of [[568, 320], [740, 420], [390, 700]]) {
+    const frame = document.createElement('iframe')
+    frame.title = `${width} by ${height} map test`
+    frame.src = './tests/preview-journey.html?frame'
+    frame.style.cssText = `width:${width}px;height:${height}px;flex-shrink:0;border:0`
+    document.body.append(frame)
+  }
+} else {
+  const { createMascotSvg } = await import('./mascot/renderer.js')
+  const { createDefaultDefinition } = await import('./mascot/model.js')
+  const definition = createDefaultDefinition()
+  definition.appearance.renderMode = 'rigged-2d'
+  const { svg } = createMascotSvg(document, definition.appearance, definition.expressions.neutral.pose)
+  const characterImage = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(svg))}`
+  const game = document.createElement('main'); document.body.append(game)
+  attachJourneyMap({ game, getProgress: () => ({ challengeIndex: 8, completedMessages: 8 }), getCharacterImage: () => characterImage, devMode: journeyDevEnabled(location), canOpen: () => true, onOpen() {} })
+  game.querySelector('button').click()
+}
+</script></body></html>

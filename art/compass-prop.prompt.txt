@@ -1,0 +1,5 @@
+Mode: built-in image_gen, new sprite with style reference.
+Reference: public/chapter-03-tidal-garden.webp
+Output: public/compass-prop.webp (384px wide, alpha retained)
+
+Use case: illustration-story. Asset type: transparent 2D game sprite, a small magical compass found inside a seashell. Reference image is only a style/palette reference, not an edit target. Single circular compass viewed straight-on, fills frame with narrow transparent margin. Match the reference's restrained hand-painted faceted storybook shapes, matte surface, subtle blue underwater lighting. A simple weathered warm brass rim around a deep blue face, one clear coral-red and pale ivory diamond needle through a small central hub pointing upward, four simple direction marks with NO letters or numbers. Readable at 70 pixels wide. Flat illustrative depth, not shiny 3D, no photo textures, no neon/glow, no lens flare. Genuinely transparent alpha background; no scenery, floor, shadow, hands, shell, text, frame, UI or extra objects. Full circular silhouette, unclipped.

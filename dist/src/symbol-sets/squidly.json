@@ -1,0 +1,63 @@
+{
+  "id": "squidly",
+  "name": "Squidly AAC",
+  "about": "Cards exported from the Squidly AAC board sheets.",
+  "style": "card",
+  "cards": {
+    "open-water": "./public/aac/chapter-01/open-water.webp",
+    "cave": "./public/aac/chapter-01/cave.webp",
+    "stop": "./public/aac/chapter-01/stop.webp",
+    "go": "./public/aac/chapter-01/go.webp",
+    "shell": "./public/aac/chapter-01/shell.webp",
+    "anchor": "./public/aac/chapter-01/anchor.webp",
+    "get": "./public/aac/chapter-01/get.webp",
+    "wait": "./public/aac/chapter-01/wait.webp",
+    "light": "./public/aac/chapter-01/light.webp",
+    "look": "./public/aac/chapter-01/look.webp",
+    "rock": "./public/aac/chapter-01/rock.webp",
+    "under": "./public/aac/chapter-01/under.webp",
+    "move": "./public/aac/chapter-01/move.webp",
+    "touch": "./public/aac/chapter-01/touch.webp",
+    "away": "./public/aac/chapter-01/away.webp",
+    "home": "./public/aac/chapter-01/home.webp",
+    "into": "./public/aac/chapter-01/into.webp"
+  },
+  "fromChapter": {
+    "2": {
+      "crab": "./public/aac/chapter-02/crab.webp",
+      "shell": "./public/aac/chapter-02/shell.webp",
+      "ask": "./public/aac/chapter-02/ask.webp",
+      "help": "./public/aac/chapter-02/help.webp",
+      "for": "./public/aac/chapter-02/for.webp",
+      "wait": "./public/aac/chapter-02/wait.webp",
+      "look": "./public/aac/chapter-02/look.webp",
+      "key": "./public/aac/chapter-02/key.webp",
+      "want": "./public/aac/chapter-02/want.webp",
+      "no": "./public/aac/chapter-02/no.webp",
+      "anchor": "./public/aac/chapter-02/anchor.webp",
+      "yes": "./public/aac/chapter-02/yes.webp",
+      "touch": "./public/aac/chapter-02/touch.webp",
+      "get": "./public/aac/chapter-02/get.webp",
+      "pearl": "./public/aac/chapter-02/pearl.webp",
+      "on": "./public/aac/chapter-02/on.webp",
+      "gate": "./public/aac/chapter-02/gate.webp",
+      "under": "./public/aac/chapter-02/under.webp",
+      "put": "./public/aac/chapter-02/put.webp"
+    },
+    "3": {
+      "open": "./public/aac/chapter-03-05/open.webp",
+      "use": "./public/aac/chapter-03-05/use.webp",
+      "compass": "./public/aac/chapter-03-05/compass.webp",
+      "sad": "./public/aac/chapter-03-05/sad.webp",
+      "happy": "./public/aac/chapter-03-05/happy.webp",
+      "closed": "./public/aac/chapter-03-05/closed.webp",
+      "because": "./public/aac/chapter-03-05/because.webp",
+      "first": "./public/aac/chapter-03-05/first.webp",
+      "then": "./public/aac/chapter-03-05/then.webp",
+      "squidly": "./public/aac/chapter-03-05/squidly.webp",
+      "current": "./public/aac/chapter-03-05/current.webp",
+      "is": "./public/aac/chapter-03-05/is.webp",
+      "and": "./public/aac/chapter-03-05/and.webp"
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "squidly-guide-me-home-prototype",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "open-mascot": "file:./vendor/open-mascot"
+  },
+  "scripts": {
+    "dev": "node dev-server.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node --test",
+    "check": "node --test && node scripts/validate-project.mjs",
+    "voice": "node scripts/generate-voice.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

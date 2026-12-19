@@ -1,0 +1,332 @@
+/* One fixed row. Narrow screens pan without shrinking symbols or reordering. */
+#game .message-hud {
+  max-height: 66dvh;
+  padding: 12px 24px 12px;
+  /* The dock supplies contrast; do not darken the whole lower scene behind it. */
+  background: none;
+}
+#game .message-hud:not([hidden]) {
+  animation: aac-sheet-enter 620ms cubic-bezier(.16, 1, .3, 1) backwards;
+}
+@keyframes aac-sheet-enter {
+  /* An opacity-animated ancestor isolates the backdrop during entry. Slide
+     the sheet without fading its ancestor so the glass can sample the world. */
+  from { transform: translateY(calc(100% + 24px)); }
+  to { transform: translateY(0); }
+}
+#game .message-row {
+  /* Equal side tracks keep the slots themselves on the board's centre line,
+     whatever the two button groups measure. */
+  display: grid;
+  grid-template-columns: minmax(124px, 1fr) minmax(0, max-content) minmax(124px, 1fr);
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  margin: 0 0 8px;
+}
+#game .message-slots {
+  position: relative;
+  min-width: 0; max-width: 100%;
+  overflow-x: auto; overscroll-behavior-x: contain;
+  justify-content: safe center; gap: 8px; padding: 4px;
+  scrollbar-width: thin; scrollbar-color: #89a8bd transparent;
+}
+/* A slot is one board column, empty or filled: adding, removing or clearing
+   words never resizes the row. */
+#game .message-slot {
+  box-sizing: border-box;
+  flex: none;
+  width: var(--card-width); min-width: 0; min-height: 0;
+  aspect-ratio: 659 / 549;
+  border-width: var(--card-border);
+  border-radius: var(--card-radius);
+}
+#game .message-slot.is-filled {
+  border: var(--card-border) solid var(--type-colour);
+  background: #f7f3e8;
+  box-shadow: none;
+}
+/* Every render rebuilds the row; cards already in place must not replay their entrance. */
+#game .message-slot.is-filled:not(.is-new, .is-wrong) { animation: none; }
+#game .message-slot button {
+  display: block; width: 100%; height: 100%; min-height: 0; padding: 0;
+  overflow: hidden;
+  border-radius: calc(var(--card-radius) - var(--card-border));
+}
+/* The same remove mark on every chosen card; the whole card is the target. */
+#game .message-slot .remove-hint {
+  display: grid; place-items: center;
+  position: absolute; top: 4px; right: 4px; width: 20px; height: 20px;
+  border-radius: 50%;
+  background: #24364a; color: #fff;
+  font-size: calc(15 * var(--px)); font-weight: 500; line-height: 1; text-shadow: none;
+  pointer-events: none;
+}
+#game .aac-console {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  /* Seven choices share the board row (8px gaps, 4px grid inset). */
+  --card-width: max(128px, calc((100cqw - 56px) / 7));
+  --card-border: 3px;
+  /* Content inside a card clips at radius minus border, so corners stay concentric. */
+  --card-radius: 12px;
+  pointer-events: auto;
+  width: min(1640px, 100%);
+  margin: 12px auto 0;
+  padding: 12px;
+  border: 1px solid rgb(220 242 255 / 34%);
+  border-top-color: rgb(241 250 255 / 55%);
+  border-radius: 22px;
+  background: rgb(10 30 47 / 94%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 18%), inset 0 -1px 0 rgb(0 10 24 / 18%), 0 12px 32px rgb(0 10 24 / 18%);
+}
+/* One bounded backdrop layer only. The cards and text themselves stay opaque. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  #game .aac-console {
+    /* A pale reflection, not a navy overlay: retain the underlying scenery
+       and give even an unlit cave a visible frosted surface. */
+    background: linear-gradient(135deg, rgb(241 249 255 / 9%), rgb(194 225 250 / 3%) 65%);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  #game .aac-console {
+    background: #102c3c;
+    border-color: #a4bfce;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+/* The map is a sheet of old paper behind the board, not a second board. The
+   sheet is drawn outside the content box, so switching designs never moves
+   the AAC cells. The SVG has no viewBox: it redraws its torn edge and creases
+   for whatever size this box is instead of being stretched to it. */
+#game .aac-console:is([data-design="map"], [data-design="scroll"]) {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+#game .aac-console[data-design="map"]::before {
+  content: ''; position: absolute; z-index: -1; inset: -18px -18px -12px;
+  pointer-events: none;
+  background: url('../public/aac-map-paper.svg') 0 0 / 100% 100% no-repeat;
+  /* Its own layer, so redrawing the cards never redraws the paper. */
+  will-change: transform;
+}
+/* The scroll is one painted sheet with rolled ends, drawn as a nine-slice:
+   rolls and curls keep their drawn shape and only the plain paper between
+   them stretches. Its paper body lines up with the board's own edge, so the
+   rolls sit outside it; the board narrows just enough to keep them on screen. */
+#game .aac-console[data-design="scroll"] { width: max(min(1280px, 78%), 1000px); margin-bottom: 6px; }
+#game .aac-console[data-design="scroll"]::before {
+  --s: .5;
+  content: ''; position: absolute; z-index: -1;
+  inset: calc(6px - 55px * var(--s)) calc(6px - 85px * var(--s)) calc(6px - 48px * var(--s)) calc(6px - 96px * var(--s));
+  pointer-events: none;
+  border-style: solid;
+  border-width: calc(82px * var(--s)) calc(172px * var(--s)) calc(112px * var(--s)) calc(172px * var(--s));
+  border-image: url('../public/aac-parchment-v1.webp') 82 172 112 172 fill stretch;
+}
+/* Below desktop the board needs its full width for seven cards: thinner rolls instead. */
+@media (max-width: 1180px) {
+  #game .aac-console[data-design="scroll"] { width: min(1640px, 100%); margin-bottom: 0; }
+  #game .aac-console[data-design="scroll"]::before { --s: .3; }
+}
+#game .aac-console:is([data-design="map"], [data-design="scroll"]) .message-slot:not(.is-filled) {
+  border-color: #6f5229;
+  background: #fff3d647;
+}
+#game .aac-console:is([data-design="map"], [data-design="scroll"]) .empty-role { color: #4a3718; }
+#game .aac-console:is([data-design="map"], [data-design="scroll"]) .message-slot.has-category-hint .empty-label { color: #493d28; }
+#game .aac-console:is([data-design="map"], [data-design="scroll"]) .message-tools button:focus-visible { outline-color: #3d3059; }
+#game .aac-console:is([data-design="map"], [data-design="scroll"]) :is(.message-slots, #aac-grid) { scrollbar-color: #8a6634 transparent; }
+/* Keep progress/error announcements available to screen readers, not on canvas. */
+#game .aac-console .game-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+#game #aac-grid.fixed-aac-board {
+  display: grid;
+  grid-template-columns: none;
+  grid-template-rows: auto;
+  grid-auto-columns: minmax(128px, 1fr);
+  grid-auto-flow: column;
+  gap: 8px;
+  width: 100%;
+  max-height: none;
+  justify-content: start;
+  padding: 4px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #89a8bd transparent;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
+}
+#game #aac-grid.fixed-aac-board .aac-cell {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  min-height: 0;
+  height: auto;
+  aspect-ratio: 659 / 549;
+  align-self: start;
+  background: #f7f3e8;
+  margin: 0;
+  padding: 0;
+  flex: none;
+  transform: none;
+  border: var(--card-border) solid var(--type-colour);
+  border-radius: var(--card-radius);
+  box-shadow: none;
+  overflow: hidden;
+}
+#game .message-slot button:not(.has-card-art),
+#game #aac-grid.fixed-aac-board .aac-cell:not(.has-card-art) {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 0;
+  padding: 5px 3px;
+}
+#game .message-slot button .symbol,
+#game #aac-grid.fixed-aac-board .aac-cell .symbol {
+  width: min(60%, 76px); height: 100%; max-height: 76px;
+  margin: 0 auto; padding: 0; background: none;
+}
+#game .message-slot button strong,
+#game #aac-grid.fixed-aac-board .aac-cell strong {
+  margin: 0; padding: 2px 3px;
+  font-size: calc(14 * var(--px)); line-height: 1.25;
+  overflow-wrap: normal; word-break: normal;
+}
+#game #aac-grid.fixed-aac-board .aac-cell.has-card-art { display: grid; place-items: center; }
+/* A library that supplies bare pictures (Mulberry, ARASAAC): the picture fills
+   the symbol area and the game writes the word beneath it. */
+#game :is(.message-slot button, #aac-grid.fixed-aac-board .aac-cell) .symbol:has(.aac-symbol-art) { width: 82%; max-height: none; }
+.aac-symbol-art { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+/* The supplied art carries its own gold frame and corner. Crop it away so the
+   category border is the card's only edge. */
+#game .message-slot .aac-card-art,
+#game #aac-grid.fixed-aac-board .aac-card-art { width: 100%; height: 100%; object-fit: contain; transform: scale(1.055); }
+#game #aac-grid.fixed-aac-board .aac-cell:focus-visible { outline-offset: -5px; }
+
+/* Help on the left, act on the right. Each group measures the side track it
+   is given, so its buttons grow into whatever room the slots leave: as wide
+   as half the track, and never taller than the cards beside them. */
+#game .message-tools {
+  container-type: size;
+  align-self: stretch;
+  display: flex; align-items: center; gap: 12px;
+  min-width: 0; min-height: calc(var(--tool-cap, 0px) + 5px);
+}
+#game .message-tools:first-child { justify-content: flex-end; }
+#game .message-tools button {
+  --tool-size: max(56px, min(calc((100cqw - 12px) / 2), var(--tool-cap, 70cqh)));
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  width: var(--tool-size); min-width: var(--tool-size); height: var(--tool-size); min-height: var(--tool-size);
+  flex: 0 0 var(--tool-size);
+  padding: 0;
+  border: 3px solid var(--tool-rim);
+  border-radius: 50%;
+  background: var(--tool-colour);
+  color: #142a3e;
+  box-shadow: 0 5px 0 var(--tool-edge);
+  font: inherit;
+  font-size: clamp(11px, calc(var(--tool-size) * .14), calc(16 * var(--px))); font-weight: 600; line-height: 1.15;
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease, filter 120ms ease;
+}
+#game #message-hint { --tool-colour: #c4a1e6; --tool-rim: #ecdafa; --tool-edge: #785295; }
+#game #speak-message { --tool-colour: #8bd4bd; --tool-rim: #c9f4e5; --tool-edge: #3b8978; }
+#game #do-button { --tool-colour: var(--game-gold); --tool-rim: #fff0c7; --tool-edge: var(--game-gold-edge); }
+#game #clear-message { --tool-colour: #eda4ad; --tool-rim: #ffd7dd; --tool-edge: #a96172; }
+#game .message-tools .tool-icon { width: calc(var(--tool-size) * .33); height: calc(var(--tool-size) * .33); fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+#game .message-tools :is(.tool-stop-icon, #do-button .tool-icon) { fill: currentColor; stroke: none; }
+#game .message-tools .tool-stop-icon { display: none; }
+#game #speak-message[data-reading="true"] .tool-speak-icon { display: none; }
+#game #speak-message[data-reading="true"] .tool-stop-icon { display: block; }
+#game .message-tools button:disabled { opacity: .55; filter: saturate(.65); cursor: default; }
+#game .message-tools button:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.07); }
+#game .message-tools button:active:not(:disabled),
+#game .message-tools #message-hint[aria-pressed="true"] { transform: translateY(4px); box-shadow: 0 1px 0 var(--tool-edge); }
+#game .message-tools button:focus-visible { outline: 3px solid #fffaf0; outline-offset: 5px; }
+/* When the slots and both groups cannot share a line, the slots take a row of
+   their own and the two groups stay paired beneath them. Five-word messages
+   leave the least side room, so they reach that point on wider screens. */
+@media (max-width: 1180px) {
+  #game .message-row:has(.message-slot:nth-child(5)) { grid-template-columns: 1fr 1fr; gap: 10px 24px; --tool-cap: 64px; }
+  #game .message-row:has(.message-slot:nth-child(5)) .message-slots { grid-area: 1 / 1 / auto / -1; justify-self: center; }
+}
+@media (max-width: 980px) {
+  #game .message-row { grid-template-columns: 1fr 1fr; gap: 10px 24px; --tool-cap: 64px; }
+  #game .message-slots { grid-area: 1 / 1 / auto / -1; justify-self: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #game .message-hud:not([hidden]) { animation: none; }
+  #game .message-tools button { transition: none; }
+  #game .message-tools button:hover:not(:disabled),
+  #game .message-tools button:active:not(:disabled),
+  #game .message-tools #message-hint[aria-pressed="true"] { transform: none; }
+}
+#game .aac-console .message-slot.has-category-hint:not(.is-filled) {
+  border-color: var(--hint-colour);
+  transition: border-color 240ms ease;
+}
+#game .message-slot.has-category-hint .empty-label {
+  display: block; position: static; width: auto; height: auto; margin: 0 4px 8px;
+  clip-path: none; overflow: visible; white-space: normal;
+  color: var(--hint-colour); font-size: calc(11 * var(--px)); line-height: 1.2;
+}
+/* The role already names the category: keep it centred without a repeat. */
+#game .message-slot.has-category-hint .empty-label:empty { display: none; }
+/* All board cards share the same track and outer ratio. Only their internal
+   layout differs; story captions get two lines without resizing the card. */
+#game #aac-grid.fixed-aac-board .aac-cell.has-story-art {
+  display: grid; grid-template-rows: minmax(0, 1fr) 40px; padding: 0; gap: 0;
+}
+#game .message-slot.has-story-art button,
+.drag-ghost.has-story-art {
+  display: flex; flex-direction: column; justify-content: start; gap: 0; padding: 0;
+}
+.drag-ghost.has-story-art { border: 0 !important; outline: 2px solid rgb(255 255 255 / 88%); }
+.story-card-picture { position: relative; display: block; width: 100%; flex: none; aspect-ratio: 1672 / 941; overflow: hidden; background: #062746; }
+.story-card-scene { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.story-card-squid { position: absolute; left: 6%; top: 15%; width: 34%; height: 72%; }
+.story-card-squid svg { width: 100%; height: 100%; }
+.story-card-prop { position: absolute; right: 6%; top: 20%; width: 48%; height: 70%; object-fit: contain; }
+#game .message-slot.has-story-art strong,
+.drag-ghost.has-story-art strong {
+  display: grid; place-items: center; flex: none;
+  width: 100%; min-height: 48px; padding: 7px 8px;
+  line-height: 1.3; font-size: calc(13 * var(--px)); font-weight: 500;
+  white-space: normal; overflow-wrap: normal; word-break: normal;
+  background: #f7f3e8; color: #291c40;
+}
+#game #aac-grid.fixed-aac-board .has-story-art .story-card-picture {
+  height: 100%; min-height: 0; aspect-ratio: auto;
+}
+#game #aac-grid.fixed-aac-board .has-story-art strong {
+  display: grid; place-items: center; align-self: stretch;
+  padding: 4px 5px; font-size: calc(12 * var(--px)); line-height: 1.25;
+  white-space: normal; background: #f7f3e8; color: #291c40;
+}
+#game .message-slot.has-story-art { min-width: 148px; aspect-ratio: auto; align-self: center; }
+#game .message-slot.has-story-art button { height: auto; min-height: 0; }
+#game .message-slot.has-story-art .remove-hint { color: white; text-shadow: 0 1px 3px #000; }
+@media (max-width: 600px) {
+  #game .message-hud { padding-inline: 8px; }
+  #game .aac-console { padding: 8px; border-radius: 16px; }
+  #game .aac-console[data-design="map"]::before { inset: -8px; }
+  #game .aac-console[data-design="scroll"] { width: calc(100% - 34px); }
+  #game .aac-console[data-design="scroll"]::before { --s: .3; }
+}

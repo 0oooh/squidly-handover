@@ -1,0 +1,113 @@
+.tide-background {
+  position: absolute; inset: 0; z-index: 4; opacity: 0; pointer-events: none;
+  background: url('../public/tide-gate.webp') center / 100% 100% no-repeat;
+  transition: opacity 650ms ease, transform 1200ms ease;
+}
+.tide-door { position: absolute; left: 72.8%; top: 21.6%; width: 13.3%; height: 42.5%; overflow: hidden; border-radius: 50% 50% 0 0 / 27% 27% 0 0; }
+.tide-door i {
+  display: block; width: 100%; height: 100%;
+  background: url('../public/tide-door.webp') center / 127% 107% no-repeat, #123b64;
+  box-shadow: inset 8px 0 12px #06192a, inset -8px 0 12px #06192a;
+  transition: transform 1800ms cubic-bezier(.4, 0, .2, 1);
+}
+.tide-compass { position: absolute; left: 43%; top: 42%; width: 5%; aspect-ratio: 1; background: url('../public/compass-prop.webp') center / contain no-repeat; transition: left 1500ms ease, top 1500ms ease, transform 1500ms ease; }
+.tide-compass { display: none; }
+#game[data-scene^="chapter4-"] .chapter-two-props,
+#game[data-scene="tide-detail"] .chapter-two-props,
+#game[data-scene="tide-wide"] .chapter-two-props,
+#game[data-scene="tide-reveal"] .chapter-two-props { opacity: 1; }
+#game[data-scene^="chapter4-"] .crab-npc,
+#game[data-scene="tide-detail"] .crab-npc,
+#game[data-scene="tide-wide"] .crab-npc,
+#game[data-scene="tide-reveal"] .crab-npc,
+#game[data-scene="home-departure"] .crab-npc,
+#game[data-scene="chapter5-friend"] .crab-npc {
+  opacity: 1; right: 19%; bottom: 27%; width: clamp(160px, 14vw, 240px);
+  transform-origin: 50% 91%; transition: opacity 650ms ease;
+}
+/* Feet stay on the foreground seabed, including while the dialogue/tray changes. */
+.crab-npc::before {
+  content: ''; position: absolute; left: 14%; right: 13%; bottom: 7%; height: 5%;
+  border-radius: 50%; background: #03162660; filter: blur(3px);
+}
+#game[data-scene="chapter4-opening-gate"] .message-hud { opacity: 0; pointer-events: none; }
+#game[data-scene="chapter3-route-revealed"] .compass-shell-object { opacity: 0; transform: translateY(18px) scale(.88); }
+#game[data-scene="chapter3-route-revealed"] .compass-route { opacity: 0; }
+#game[data-scene="chapter3-marker-lit"] .compass-object { left: 78%; top: 55%; opacity: 1; transform: scale(.65) rotate(25deg); }
+#game[data-scene="chapter3-marker-lit"] .compass-route { opacity: 1; }
+#game[data-scene="chapter3-marker-lit"] .mascot { left: 68%; top: 44%; transform: translate(-50%, -50%) scale(.7); }
+#game[data-scene^="chapter4-"] .tide-background,
+#game[data-scene="tide-wide"] .tide-background,
+#game[data-scene="tide-detail"] .tide-background,
+#game[data-scene="tide-reveal"] .tide-background { opacity: 1; }
+#game[data-scene^="chapter4-"] .mascot { left: 35%; top: 43%; }
+#game[data-scene="chapter4-aligned"] .tide-compass { left: 59%; top: 55%; transform: rotate(25deg) scale(.65); }
+#game[data-scene="chapter4-aligned"] .mascot { left: 53%; top: 45%; transform: translate(-50%, -50%) scale(.8); }
+#game[data-scene="chapter4-ready"] .mascot,
+#game[data-scene="chapter4-opening-gate"] .mascot { left: 60%; top: 45%; transform: translate(-50%, -50%) scale(.7); }
+#game[data-scene="chapter4-ready"] .tide-compass,
+#game[data-scene="chapter4-opening-gate"] .tide-compass { left: 65%; top: 45%; }
+#game[data-scene="chapter4-opening-gate"] .tide-door i,
+#game[data-scene="chapter4-crossed"] .tide-door i,
+#game[data-scene="chapter4-homeward"] .tide-door i { transform: translateY(-102%); }
+#game[data-scene="chapter4-crossed"] .mascot,
+#game[data-scene="chapter4-homeward"] .mascot { left: 60%; top: 45%; transform: translate(-50%, -50%) scale(.7); opacity: 1; }
+#game[data-scene="chapter4-crossed"] .tide-compass { left: 83%; top: 43%; transform: scale(.5); }
+#game[data-scene="chapter4-homeward"] .tide-compass { opacity: 0; }
+#game[data-scene="tide-departure"] .chapter-three-background { opacity: 1; }
+#game[data-scene="tide-departure"] .mascot { left: 63%; animation: gate-departure var(--shot-duration) ease-in both; }
+#game[data-scene="tide-passage"] .cutscene-garden-passage-background { opacity: 1; animation: canopy-camera var(--shot-duration) ease-in-out both; }
+#game[data-scene="tide-passage"] .mascot { left: 55%; animation: canopy-swim var(--shot-duration) ease-in-out both; }
+#game[data-scene="tide-wide"] .mascot { left: 24%; transform: translate(-50%, -50%) scale(.5); }
+#game[data-scene="tide-detail"] .world { transform: scale(1.25); transform-origin: 74% 70%; }
+#game[data-scene="tide-detail"] .mascot { opacity: 0; }
+#game[data-scene="tide-reveal"] .mascot { left: 35%; }
+@media (prefers-reduced-motion: reduce) { .tide-background, .tide-door i, .tide-compass { transition: none; } }
+
+#game[data-scene="home-departure"] .tide-background { opacity: 1; }
+#game[data-scene="home-departure"] .tide-door i { transform: translateY(-102%); }
+#game[data-scene="home-departure"] .mascot { left: 60%; top: 45%; animation: home-gate-departure var(--shot-duration) ease-in both; }
+#game[data-scene="home-departure"] .chapter-two-props { opacity: 1; }
+#game[data-scene="home-departure"] .crab-npc { animation: crab-walk-through var(--shot-duration) ease-in both; }
+@keyframes home-gate-departure {
+  0%, 12% { left: 60%; top: 45%; opacity: 1; transform: translate(-50%, -50%) scale(.7); }
+  70% { left: 80%; top: 43%; opacity: 1; transform: translate(-50%, -50%) scale(.4); }
+  100% { left: 82%; top: 43%; opacity: 0; transform: translate(-50%, -50%) scale(.2); }
+}
+@keyframes crab-walk-through {
+  0%, 22% { right: 19%; bottom: 27%; opacity: 1; transform: scale(1); }
+  78% { right: 14%; bottom: 34%; opacity: 1; transform: scale(.55); }
+  100% { right: 13%; bottom: 36%; opacity: 0; transform: scale(.3); }
+}
+#game[data-scene="home-distance"] .home-reef-background,
+#game[data-scene="home-doorway"] .home-reef-background,
+#game[data-scene="home-arrival"] .home-reef-background,
+#game[data-scene="home-title"] .home-reef-background,
+#game[data-scene="chapter5-home"] .home-reef-background { opacity: 1; }
+#game[data-scene="home-distance"] .home-reef-background { animation: home-establish var(--shot-duration) ease-out both; }
+#game[data-scene="home-distance"] .mascot { left: 20%; transform: translate(-50%, -50%) scale(.4); }
+#game[data-scene="home-doorway"] .home-reef-background { transform: scale(1.5); transform-origin: 84% 53%; }
+#game[data-scene="home-doorway"] .mascot { opacity: 0; }
+#game[data-scene="home-arrival"] .mascot { left: 60%; animation: home-swim var(--shot-duration) ease-in-out both; }
+#game[data-scene="home-title"] .mascot { left: 60%; transform: translate(-50%, -50%) scale(.7); }
+#game[data-scene^="chapter5-"] .mascot { left: 30%; top: 39%; transform: translate(-50%, -50%) scale(.8); }
+#game[data-scene="chapter5-current"] .opening-ocean-background,
+#game[data-scene="chapter5-alone"] .opening-ocean-background { opacity: 1; }
+#game[data-scene="chapter5-alone"] .mascot { left: 50%; transform: translate(-50%, -50%) scale(.45); }
+#game[data-scene="chapter5-route"] .chapter-three-background { opacity: 1; }
+#game[data-scene="chapter5-friend"] .tide-background,
+#game[data-scene="chapter5-friend"] .chapter-two-props,
+#game[data-scene="chapter5-friend"] .crab-npc { opacity: 1; }
+#game[data-scene="chapter5-friend"] .tide-door i { transform: translateY(-102%); }
+/* Keep both painted plates present during recall: no abrupt background swap. */
+.home-reef-background, .opening-ocean-background { transition: opacity 900ms ease; }
+#game[data-scene^="chapter5-"] .chapter-three-background,
+#game[data-scene^="chapter5-"] .tide-background { transition: opacity 900ms ease; }
+@media (prefers-reduced-motion: reduce) {
+  .home-reef-background, .opening-ocean-background,
+  #game[data-scene^="chapter5-"] .chapter-three-background,
+  #game[data-scene^="chapter5-"] .tide-background { transition: none; }
+  #game[data-scene="home-departure"] .crab-npc { animation: none; }
+}
+@keyframes home-establish { from { transform: scale(1.14); filter: brightness(.65); } to { transform: scale(1); filter: brightness(1); } }
+@keyframes home-swim { from { transform: translate(calc(-50% - 30vw), -50%) scale(.55); } to { transform: translate(-50%, -50%) scale(.7); } }

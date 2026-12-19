@@ -1,0 +1,315 @@
+/* Opening is an incident, not another travelling montage: home, loss of
+   control, blackout, a held lonely wide shot, then shelter. */
+.home-reef-background {
+  position: absolute;
+  inset: -6%;
+  z-index: 3;
+  background: url('../public/home-reef.webp') center / cover no-repeat;
+  opacity: 0;
+  pointer-events: none;
+}
+.opening-veil { position: absolute; inset: 0; z-index: 10; background: #03111e; opacity: 0; pointer-events: none; }
+#game[data-scene="opening-home"] .home-reef-background { opacity: 1; transform: scale(1.04); }
+#game[data-phase="cinematic"][data-scene="opening-home"] .mascot {
+  left: 62%; top: 57%;
+  animation: home-hover var(--shot-duration) ease-in-out both;
+}
+#game[data-scene="opening-current"] .home-reef-background {
+  opacity: 1;
+  transform-origin: 65% 55%;
+  animation: reef-pull var(--shot-duration) ease-in both;
+}
+#game[data-scene="opening-descent"] .opening-veil { animation: opening-blackout var(--shot-duration) ease-in both; }
+#game[data-scene="opening-alone"] .opening-ocean-background { opacity: 1; filter: brightness(.55); }
+#game[data-scene="opening-alone"] .opening-veil { animation: opening-wake 1800ms ease-out both; }
+#game[data-phase="cinematic"][data-scene="opening-alone"] .mascot {
+  left: 50%; top: 55%;
+  transform: translate(-50%, -50%) scale(.38);
+  animation: opening-wake-character 1800ms ease-out both;
+}
+@keyframes home-hover {
+  from { transform: translate(-50%, -50%) scale(.7) rotate(-3deg); }
+  to { transform: translate(-50%, -54%) scale(.7) rotate(3deg); }
+}
+@keyframes reef-pull {
+  0%, 18% { transform: scale(1.04); filter: brightness(1); }
+  65% { transform: scale(1.18) translateX(5%) rotate(3deg); filter: brightness(.8); }
+  100% { transform: scale(1.4) translateX(14%) rotate(7deg); filter: brightness(.55); }
+}
+@keyframes opening-blackout { 0%, 30% { opacity: 0; } 85%, 100% { opacity: 1; } }
+@keyframes opening-wake { from { opacity: 1; } to { opacity: 0; } }
+@keyframes opening-wake-character { from { opacity: 0; } to { opacity: 1; } }
+.opening-ocean-background {
+  position: absolute;
+  inset: -6%;
+  z-index: 3;
+  background: url('../public/cutscene-opening-ocean.webp') center / cover no-repeat;
+  opacity: 0;
+  pointer-events: none;
+}
+#game[data-scene="opening-current"] .background,
+#game[data-scene="opening-descent"] .background { opacity: 0; }
+#game[data-scene="opening-current"] .opening-ocean-background {
+  opacity: 0;
+  filter: brightness(.65);
+  animation: opening-current-camera var(--shot-duration) ease-in-out both;
+}
+#game[data-phase="cinematic"][data-scene="opening-current"] .mascot {
+  top: 57%; left: 62%;
+  animation: opening-swept var(--shot-duration) ease-in-out both;
+}
+#game[data-scene="opening-descent"] .cutscene-canopy-background {
+  opacity: 1;
+  filter: brightness(.65);
+  animation: opening-descent-camera var(--shot-duration) ease-in-out both;
+}
+#game[data-phase="cinematic"][data-scene="opening-descent"] .mascot {
+  top: 44%; left: 52%;
+  animation: opening-sink var(--shot-duration) ease-in-out both;
+}
+#game[data-scene="opening-cave"] .background {
+  transform-origin: 76% 48%;
+  animation: room-reveal var(--shot-duration) ease-out both;
+}
+#game[data-phase="cinematic"][data-scene="opening-cave"] .mascot {
+  top: 49%; left: 26%;
+  animation: opening-arrive var(--shot-duration) cubic-bezier(.16, .7, .3, 1) both;
+}
+#game[data-scene="opening-cave"] .obstacle-rock { opacity: 1; }
+@keyframes opening-current-camera {
+  from { transform: scale(1.05) translate(2%, -2%); }
+  to { transform: scale(1.14) translate(-3%, 2%); }
+}
+@keyframes opening-swept {
+  0%, 18% { transform: translate(-50%, -54%) scale(.7) rotate(3deg); }
+  40% { transform: translate(-65%, -40%) scale(.76) rotate(18deg); }
+  65% { transform: translate(calc(-50% - 18vw), -15%) scale(.85) rotate(-26deg); }
+  to { transform: translate(calc(-50% - 80vw), 40%) scale(.6) rotate(-55deg); }
+}
+@keyframes opening-descent-camera {
+  from { transform: scale(1.2) translateY(4%); }
+  to { transform: scale(1.08) translateY(-4%); }
+}
+@keyframes opening-sink {
+  from { transform: translate(-50%, -80%) scale(1.15) rotate(-55deg); opacity: 1; }
+  70% { opacity: .5; }
+  to { transform: translate(-30%, 35%) scale(.15) rotate(40deg); opacity: 0; }
+}
+@keyframes opening-arrive {
+  from { transform: translate(calc(-50% - 12vw), -70%) scale(.6) rotate(8deg); }
+  to { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+}
+
+/* Departure, tracking, detail, reaction and reveal share the lightweight rig. */
+.cutscene-tunnel-background,
+.cutscene-bend-background,
+.cutscene-garden-passage-background,
+.cutscene-canopy-background {
+  position: absolute;
+  z-index: 3;
+  inset: -6%;
+  background: center / cover no-repeat;
+  opacity: 0;
+  pointer-events: none;
+}
+.cutscene-tunnel-background { background-image: url('../public/cutscene-tunnel.webp'); }
+.cutscene-bend-background { background-image: url('../public/cutscene-bend.webp'); }
+.cutscene-garden-passage-background { background-image: url('../public/cutscene-garden-passage.webp'); }
+.cutscene-canopy-background { background-image: url('../public/cutscene-kelp-canopy.webp'); }
+/* One lighting treatment for the whole passage: no per-shot dark/light toggle. */
+#game[data-phase="cinematic"] .carried-light { opacity: 0; transition: opacity 2.4s ease; }
+
+#game[data-phase="cinematic"] .hud-header .brand,
+#game[data-phase="cinematic"] .chapter-progress { opacity: 0; pointer-events: none; }
+#game[data-phase="cinematic"] .skip-button { z-index: 45; }
+#game[data-phase="cinematic"] .tunnel-motion,
+#game[data-phase="cinematic"] .current,
+#game[data-phase="cinematic"] .falling-stones { display: none; }
+#game[data-phase="cinematic"] .background,
+#game[data-phase="cinematic"] .chapter-two-background,
+#game[data-phase="cinematic"] .chapter-three-background,
+#game[data-phase="cinematic"] .chapter-two-props,
+#game[data-phase="cinematic"] .chapter-three-props,
+#game[data-phase="cinematic"] .crab-npc,
+#game[data-phase="cinematic"] .mascot { transition: none; }
+#game[data-phase="cinematic"] #mascot-host { animation: none; }
+#game[data-phase="cinematic"] .mascot { top: 49%; opacity: 1; pointer-events: none; }
+
+/* Departure: hold the entrance in frame, then let Squidly recede into it. */
+#game[data-scene="transition-dive"] .background {
+  transform-origin: 78% 48%;
+  filter: brightness(.72);
+  animation: entrance-push var(--shot-duration) ease-in-out both;
+}
+#game[data-phase="cinematic"][data-scene="transition-dive"] .mascot {
+  left: 77%;
+  animation: cave-departure var(--shot-duration) cubic-bezier(.3, .05, .3, 1) both;
+}
+#game[data-scene="garden-gate"] .chapter-two-background {
+  transform-origin: 77% 45%;
+  animation: entrance-push var(--shot-duration) ease-in-out both;
+}
+#game[data-phase="cinematic"][data-scene="garden-gate"] .mascot {
+  left: 77%;
+  animation: gate-departure var(--shot-duration) cubic-bezier(.3, .05, .3, 1) both;
+}
+
+/* Tracking close view: passage scrolls behind a larger, gently swimming rig. */
+#game[data-scene="transition-tunnel"] .chapter-two-background,
+#game[data-scene="garden-passage"] .chapter-two-background,
+#game[data-scene="garden-passage"] .chapter-three-background { opacity: 0; }
+#game[data-scene="transition-tunnel"] .cutscene-tunnel-background,
+#game[data-scene="garden-passage"] .cutscene-garden-passage-background {
+  opacity: 1;
+  animation: passage-track var(--shot-duration) linear both;
+}
+#game[data-phase="cinematic"][data-scene="transition-tunnel"] .mascot,
+#game[data-phase="cinematic"][data-scene="garden-passage"] .mascot {
+  left: 43%;
+  top: 50%;
+  animation: close-swim var(--shot-duration) ease-in-out both;
+}
+#game[data-phase="cinematic"][data-scene="garden-passage"] .mascot { left: 46%; }
+
+/* Reveal: cut wide, ease the camera out and allow the new space to breathe. */
+#game[data-scene="transition-reveal"] .chapter-two-background,
+#game[data-scene="garden-reveal"] .chapter-three-background {
+  transform-origin: 55% 45%;
+  animation: room-reveal var(--shot-duration) cubic-bezier(.16, .7, .3, 1) both;
+}
+#game[data-phase="cinematic"][data-scene="transition-reveal"] .mascot,
+#game[data-phase="cinematic"][data-scene="garden-reveal"] .mascot {
+  left: 27%;
+  top: 45%;
+  animation: wide-arrival var(--shot-duration) cubic-bezier(.16, .7, .3, 1) both;
+}
+
+#game[data-phase="cinematic"] .cinematic::before,
+#game[data-phase="cinematic"] .cinematic::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 5.5%;
+  background: #020c17;
+}
+#game[data-phase="cinematic"] .cinematic::before { top: 0; }
+#game[data-phase="cinematic"] .cinematic::after { bottom: 0; }
+#game[data-phase="cinematic"] .cinematic p {
+  bottom: 9%;
+  width: min(750px, 86%);
+  font-size: clamp(20px, 1.9vw, calc(28 * var(--px)));
+  line-height: 1.5;
+}
+#game[data-phase="cinematic"] .cinematic-title {
+  inset: auto 7% 16% auto;
+  max-width: 64%;
+  justify-items: end;
+  text-align: right;
+  animation: destination-title 1.4s 500ms both;
+}
+#game[data-phase="cinematic"] .cinematic-title strong {
+  font-size: clamp(30px, 4.3vw, calc(64 * var(--px)));
+  line-height: 1.2;
+}
+#game[data-phase="cinematic"] .cinematic-title span { font-size: calc(16 * var(--px)); letter-spacing: .08em; color: #c8e7ee; }
+#game[data-scene="transition-reveal"] .cinematic-title { bottom: 9%; }
+
+@keyframes entrance-push {
+  from { transform: scale(1.04); }
+  to { transform: scale(1.22); }
+}
+@keyframes cave-departure {
+  0% { opacity: 1; transform: translate(calc(-50% - 15vw), -50%) scale(.72) rotate(8deg); }
+  65% { opacity: 1; transform: translate(-50%, -58%) scale(.36) rotate(14deg); }
+  100% { opacity: 0; transform: translate(calc(-50% + 4vw), -58%) scale(.15) rotate(12deg); }
+}
+@keyframes gate-departure {
+  0% { opacity: 1; transform: translate(calc(-50% - 20vw), -50%) scale(.8) rotate(5deg); }
+  60% { opacity: 1; transform: translate(-50%, -50%) scale(.4) rotate(12deg); }
+  100% { opacity: 0; transform: translate(calc(-50% + 4vw), -50%) scale(.2) rotate(8deg); }
+}
+@keyframes passage-track {
+  from { transform: scale(1.2) translateX(3%); }
+  to { transform: scale(1.2) translateX(-5%); }
+}
+@keyframes close-swim {
+  0% { transform: translate(-55%, -50%) scale(1.35) rotate(5deg); }
+  35% { transform: translate(-50%, -55%) scale(1.38) rotate(1deg); }
+  70% { transform: translate(-46%, -49%) scale(1.35) rotate(4deg); }
+  100% { transform: translate(-39%, -52%) scale(1.34) rotate(7deg); }
+}
+@keyframes room-reveal {
+  from { transform: scale(1.08); }
+  to { transform: scale(1.03); }
+}
+@keyframes wide-arrival {
+  0% { transform: translate(calc(-50% - 18vw), -38%) scale(.62) rotate(10deg); opacity: .3; }
+  65% { transform: translate(-50%, -50%) scale(.86) rotate(-2deg); opacity: 1; }
+  100% { transform: translate(-50%, -51%) scale(.86) rotate(0); opacity: 1; }
+}
+@keyframes destination-title {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* A low, wider passage angle: the light clears the foreground rock first. */
+#game[data-scene="transition-glimmer"] .background,
+#game[data-scene="transition-glimmer"] .chapter-two-background { opacity: 0; }
+#game[data-scene="transition-glimmer"] .cutscene-bend-background {
+  opacity: 1; transform-origin: 78% 62%;
+  animation: bend-reveal var(--shot-duration) ease-in-out both;
+}
+#game[data-phase="cinematic"][data-scene="transition-glimmer"] .mascot {
+  left: 59%; top: 57%; animation: bend-swim var(--shot-duration) ease-in-out both;
+}
+/* Reverse angle: introduce Crab before cutting back to the wide arrival. */
+#game[data-scene="transition-crab"] .background { opacity: 0; }
+#game[data-scene="transition-crab"] .chapter-two-background {
+  opacity: 1; transform-origin: 74% 66%;
+  animation: crab-camera var(--shot-duration) ease-out both;
+}
+#game[data-scene="transition-crab"] .chapter-two-props { opacity: 1; transition: none; }
+#game[data-scene="transition-crab"] .crab-npc {
+  right: 24%; bottom: 24%; width: clamp(280px, 36vw, 530px);
+  opacity: 1; transform: none; transition: none;
+}
+#game[data-phase="cinematic"][data-scene="transition-crab"] .mascot { opacity: 0; }
+/* Look up through the garden, then cut down to the painted clearing. */
+#game[data-scene="garden-canopy"] .chapter-three-background { opacity: 0; }
+#game[data-scene="garden-canopy"] .cutscene-canopy-background {
+  opacity: 1; transform-origin: 45% 18%;
+  animation: canopy-camera var(--shot-duration) ease-out both;
+}
+#game[data-phase="cinematic"][data-scene="garden-canopy"] .mascot {
+  top: 66%; left: 32%; animation: canopy-swim var(--shot-duration) ease-in-out both;
+}
+#game[data-scene="garden-discovery"] .chapter-three-background {
+  opacity: 1; transform-origin: 83% 68%;
+  animation: discovery-camera var(--shot-duration) ease-out both;
+}
+#game[data-scene="garden-discovery"] .chapter-three-props { opacity: 0; }
+#game[data-phase="cinematic"][data-scene="garden-discovery"] .mascot { opacity: 0; }
+@keyframes bend-reveal { from { transform: scale(1.08) translateX(2%); } to { transform: scale(1.12) translateX(-2%); } }
+@keyframes bend-swim {
+  from { transform: translate(calc(-50% - 14vw), -25%) scale(.7) rotate(12deg); }
+  to { transform: translate(calc(-50% + 14vw), -65%) scale(.38) rotate(5deg); }
+}
+@keyframes crab-camera { from { transform: scale(1.45); } to { transform: scale(1.33); } }
+@keyframes canopy-camera { from { transform: scale(1.38) translateY(3%); } to { transform: scale(1.22) translateY(-2%); } }
+@keyframes canopy-swim {
+  from { transform: translate(-85%, -35%) scale(.52) rotate(8deg); }
+  to { transform: translate(calc(-50% + 28vw), calc(-50% - 15vh)) scale(.5) rotate(-3deg); }
+}
+@keyframes discovery-camera { from { transform: scale(1.62); } to { transform: scale(1.48); } }
+
+@media (prefers-reduced-motion: reduce) {
+  #game[data-phase="cinematic"] .world *,
+  #game[data-phase="cinematic"] .mascot,
+  #game[data-phase="cinematic"] .cinematic * { animation: none !important; transition: none !important; }
+  #game[data-phase="cinematic"] .mascot { opacity: 1; transform: translate(-50%, -50%) scale(.8); }
+  #game[data-phase="cinematic"][data-scene="transition-tunnel"] .mascot,
+  #game[data-phase="cinematic"][data-scene="garden-passage"] .mascot { transform: translate(-50%, -50%) scale(1.2); }
+  #game[data-phase="cinematic"][data-scene="transition-crab"] .mascot,
+  #game[data-phase="cinematic"][data-scene="garden-discovery"] .mascot { opacity: 0; }
+}

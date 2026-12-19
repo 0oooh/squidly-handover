@@ -1,0 +1,50 @@
+.sea-bubbles { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.sea-bubble {
+  position: absolute; left: var(--bubble-x); top: calc(100% + 50px);
+  width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%;
+  background: none; color: #b3e7ed; cursor: pointer; pointer-events: auto;
+  touch-action: manipulation;
+  animation: sea-bubble-rise var(--rise-time) var(--rise-delay) linear infinite;
+}
+.bubble-ring {
+  position: absolute; left: 50%; top: 50%; width: var(--bubble-size); height: var(--bubble-size);
+  border: 1.5px solid rgb(157 222 235 / 46%); border-radius: 50%;
+  transform: translate(-50%, -50%); background: rgb(144 217 232 / 3%);
+}
+.bubble-ring::after { content: ''; position: absolute; width: 22%; height: 22%; top: 16%; left: 18%; border-radius: 50%; border-top: 2px solid rgb(223 250 251 / 65%); transform: rotate(-35deg); }
+.sea-bubble:active, .sea-bubble[data-popped], .sea-bubble[data-keyboard-focus], .sea-bubbles.is-paused .sea-bubble { animation-play-state: paused; }
+.sea-bubble:focus-visible { outline: 2px solid #b3e7ed; outline-offset: 2px; }
+.sea-bubble:active .bubble-ring { scale: .92; }
+.sea-bubble:hover .bubble-ring { border-color: rgb(208 248 255 / 85%); }
+.sea-bubble[data-popped] .bubble-ring { animation: sea-bubble-pop 300ms ease-out forwards; }
+.bubble-spray { position: absolute; left: 50%; top: 50%; width: 3px; height: 3px; border-radius: 50%; opacity: 0; box-shadow: -12px -10px #b9e5e8, 11px -12px #b9e5e8, 15px 6px #b9e5e8, -8px 13px #b9e5e8; }
+.sea-bubble[data-popped] .bubble-spray { animation: sea-bubble-spray 370ms ease-out forwards; }
+.game[data-lighting="unlit"] .sea-bubbles { opacity: .42; }
+.game[data-phase="cinematic"] .sea-bubbles { visibility: hidden; }
+.game[data-phase="cinematic"] .sea-bubble { animation-play-state: paused; }
+.water-refraction { position: absolute; inset: 0; pointer-events: none; opacity: 0; overflow: hidden; }
+.water-lens { position: absolute; top: 0; left: 0; width: 340px; height: 340px; overflow: hidden; mask-image: radial-gradient(circle, #000 22%, transparent 69%); }
+.water-sample { position: absolute; background-repeat: no-repeat; }
+.water-distortion { width: 100%; height: 100%; overflow: hidden; }
+.sound-start { position: absolute; z-index: 50; right: 22px; top: 82px; padding: 10px 15px; border: 1px solid #7394a3; border-radius: 24px; color: #fff; background: #102c40; font: inherit; font-size: calc(13 * var(--px)); cursor: pointer; }
+@keyframes sea-bubble-rise {
+  0% { translate: 0 0; opacity: 0; }
+  9% { opacity: .9; }
+  90% { opacity: .9; }
+  100% { translate: 0 calc(-100vh - 130px); opacity: 0; }
+}
+@keyframes sea-bubble-pop {
+  0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  55% { opacity: .65; }
+  100% { transform: translate(-50%, -50%) scale(1.45); opacity: 0; }
+}
+@keyframes sea-bubble-spray {
+  from { transform: scale(.55); opacity: .8; }
+  to { transform: scale(1.7); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sea-bubble { animation: none; top: var(--rest-y); opacity: .8; }
+  .sea-bubble[data-popped] .bubble-ring { animation: none; opacity: 0; }
+  .sea-bubble[data-popped] .bubble-spray { animation: none; }
+  .water-refraction { display: none; }
+}

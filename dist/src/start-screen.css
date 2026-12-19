@@ -1,0 +1,103 @@
+/* The same reef is already in place behind the title for the first shot. */
+.start-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 10% 17% at 85% 51%, rgb(255 192 84 / 38%), transparent),
+    radial-gradient(ellipse 69% 69% at 51% 46%, transparent, rgb(2 22 51 / 1%) 69%, rgb(1 21 46 / 42%)),
+    linear-gradient(rgb(1 55 99 / 6%), rgb(2 39 70 / 17%) 54%, rgb(0 20 55 / 46%)),
+    var(--navy) url('../public/home-reef.webp') 80% 50% / cover no-repeat;
+  transition: opacity var(--start-reveal-duration, 900ms) ease;
+}
+.start-screen[hidden] { display: none; }
+
+/* Place the individual vectors on the approved 1600 × 900 composition.
+   The reef fills any extra space without cropping text or controls. */
+.start-content {
+  position: relative;
+  width: min(100vw, 177.778dvh);
+  aspect-ratio: 16 / 9;
+  background: url('../public/start-bubbles.svg') center / contain no-repeat;
+  transition: opacity 260ms ease, transform 360ms cubic-bezier(.2, .8, .3, 1);
+}
+.start-squidly, #game-title, .start-play {
+  position: absolute;
+  left: 50%;
+  translate: -50% -50%;
+  margin: 0;
+}
+.start-squidly {
+  left: 18.125%;
+  top: 45.556%;
+  width: 18%;
+}
+#game-title {
+  top: 36.889%;
+  width: 45%;
+}
+#game-title img { display: block; width: 100%; }
+.start-squidly, #game-title { pointer-events: none; user-select: none; }
+.start-play {
+  top: 77.889%;
+  width: max(56px, 10.375%);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #ffcf65;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 180ms ease, color 180ms ease;
+}
+.start-play svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 12px 10px rgb(8 48 82 / 44%));
+}
+@media (hover: hover) {
+  .start-play:hover:not(:disabled) { transform: translateY(-3px) scale(1.045); color: #ffe2a0; }
+}
+.start-play:active:not(:disabled) { transform: translateY(5px) scale(.97); transition-duration: 70ms; }
+.start-play:focus-visible { outline: 4px solid #fff5da; outline-offset: 9px; }
+.start-play:disabled { cursor: wait; }
+.start-status {
+  position: absolute;
+  bottom: max(2%, env(safe-area-inset-bottom));
+  max-width: 94%;
+  margin: 0;
+  padding: .25em .85em;
+  border-radius: 1em;
+  font-size: calc(15 * var(--px));
+  line-height: 1.2;
+  text-align: center;
+  color: #fff9ec;
+  background: rgb(3 21 45 / 80%);
+}
+.start-status:empty { display: none; }
+
+/* On a narrow display stack the title above Squidly, with the door on the right. */
+@media (max-aspect-ratio: 11/10) {
+  .start-screen { background-position: center, center, center, 85% 50%; }
+  .start-content { width: 100%; height: 100%; aspect-ratio: auto; background-size: auto 70%; }
+  #game-title { top: 22%; width: min(92vw, 53dvh); }
+  .start-squidly { left: 25%; top: 53%; width: min(39.6vw, 20.7dvh); }
+  .start-play { top: 80%; width: min(30vw, 14dvh); }
+}
+.start-screen[data-state="leaving"] { opacity: 0; }
+.start-screen[data-state="leaving"] .start-content { opacity: 0; transform: translateY(-10px); pointer-events: none; }
+#game[data-phase="ready"] .hud-header, #game[data-phase="ready"] .sea-bubbles { visibility: hidden; }
+#game[data-phase="ready"] .mascot { left: -14%; transform: translate(-50%, -50%) rotate(-20deg) scale(.8); }
+#game[data-phase="ready"] *, #game[data-phase="ready"] *::before, #game[data-phase="ready"] *::after { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) {
+  .start-content { transition: opacity 160ms ease; }
+  .start-play { transition: color 120ms ease; }
+  .start-play:is(:hover, :active):not(:disabled), .start-screen[data-state="leaving"] .start-content { transform: none; }
+}

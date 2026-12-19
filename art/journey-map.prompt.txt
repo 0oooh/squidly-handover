@@ -1,0 +1,14 @@
+Mode: built-in image_gen (new illustration; no reference image uploaded)
+
+Use case: illustration-story.
+Asset type: single production-ready background illustration for a children's underwater adventure JOURNEY MAP, landscape 1536x1024, 3:2 aspect ratio.
+Primary request: A charming hand-drawn storybook map on one flat sheet of warm ivory parchment. Whole image is the paper, viewed perfectly straight-on, no photograph, no surrounding desk, no perspective. Fine ink outlines, loose graphite hatching, muted watercolor washes, subtle paper fibres and gently worn edges. Handmade and tactile, not glossy or 3D.
+This is an undersea landscape drawn symbolically on a map, not islands above water. Very spacious composition with four distinct small illustrative landmarks:
+1. At x22%, y51%, a rounded blue-grey rocky cave with a dark opening, a few kelp fronds and tiny pebbles.
+2. At x49%, y32%, a weathered sea-stone archway with a CLOSED double gate and small orange coral beside it, a suggestion of an underwater chamber.
+3. At x76%, y52%, one large CLOSED pearly lilac scallop shell nestled in a little tidal garden of teal kelp and coral.
+4. At x87%, y13%, a tiny welcoming underwater home, softly sketched in pale ink, a round window and doorway nestled inside a shell-like house. This distant home is less colorful than the other landmarks.
+Small restrained water-current scribbles in the bottom left at x9%, y73%, where the journey starts.
+The landmarks should take up only about 12–17% of the canvas width each. Keep generous unmarked paper between them for routes and labels that our game code will overlay. Especially blank around x22%,y65%; x49%,y48%; x76%,y68%; x87%,y27%.
+Palette: warm pale paper, deep sepia-blue pen, dusty sea green, soft blue grey, restrained lilac and ochre. Gentle, inviting and exploratory, with clearly readable silhouettes. Subtle edge wear, not dark scorched edges.
+NO TEXT, NO LETTERS, NO NUMBERS, NO LABELS, NO route lines, NO dotted trails, NO pins, NO arrows, NO compass rose, NO UI, NO borders around landmarks, NO characters, NO pirates, NO treasure chests, NO glossy lighting. The game adds its own labels, trail and current-position marker. Deliver only the flat map illustration.

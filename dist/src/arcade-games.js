@@ -1,0 +1,471 @@
+import { cards, cardTypes } from './chapter-data.js'
+import { coverPoint, flowLevel, flowLit, flowOpen, insideEllipse, lockRound, makeMaze, mazeRound, mazeStep, nbackPace, nbackRound, nbackTrials, rideRound, routeTurns, turned } from './minigame-logic.js'
+
+// The four mini-games. Each has a `round(tools)` that builds one try and
+// returns { stop, key }. key(key, repeat) answers whether the key is one of
+// the game's own; repeat is true while the key is held down. The frame around
+// them (the clock, the lights, Try again and Skip) is in minigames.js.
+//
+// A round lost before is played a little gentler: tools.ease is 0, 1 or 2.
+
+// A run of right answers climbs a scale, one note each.
+const scale = [0, 2, 4, 7, 9, 12, 14, 16]
+const climb = streak => 2 ** (scale[Math.min(streak, scale.length - 1)] / 12)
+
+// Plays a one-shot CSS animation again from its start.
+const replay = (element, name) => {
+  element.classList.remove(name)
+  void element.offsetWidth
+  element.classList.add(name)
+}
+
+// ── Chapter 1: find the cave ────────────────────────────────────────────────
+// The water is dark, and Squidly sees only a little way: that patch of sight
+// follows the pointer, a finger or the arrow keys. Resting it on the cave
+// mouth, or tapping there, finds the cave.
+// The cave mouth in public/deep-sea-cave.png (1672 × 941 pixels).
+const caveMouth = { size: [1672, 941], centre: [1275, 365], radii: [165, 180] }
+
+const cave = {
+  inWorld: true,
+  round({ game, stage, clock, sfx, say, focus, live, clear, reducedMotion }) {
+    const win = game.ownerDocument.defaultView
+    const world = game.querySelector('.world'), background = world.querySelector('.background')
+    const flashlight = stage.ownerDocument.createElement('div'), glow = stage.ownerDocument.createElement('div')
+    flashlight.className = 'flashlight'
+    glow.className = 'cave-glow'
+    stage.prepend(flashlight, glow)
+    stage.tabIndex = 0
+    stage.setAttribute('role', 'group')
+    stage.setAttribute('aria-label', 'Dark water. Look around with a mouse, a finger or the arrow keys to find a safe place.')
+    let light = { x: 0, y: 0 }, dwell = null, found = false
+    // Measured on every move: the art is fitted to the window and may still be settling.
+    const measure = () => {
+      const box = world.getBoundingClientRect()
+      const position = win.getComputedStyle(background).backgroundPosition.split(' ').map(value => value.endsWith('%') ? parseFloat(value) / 100 : .5)
+      const centre = coverPoint(background.getBoundingClientRect(), caveMouth.size, position, caveMouth.centre)
+      return { box, mouth: { x: centre.x - box.left, y: centre.y - box.top, rx: caveMouth.radii[0] * centre.scale, ry: caveMouth.radii[1] * centre.scale } }
+    }
+    const reveal = () => {
+      if (found) return
+      found = true
+      dwell?.()
+      stage.classList.add('is-found')
+      sfx('found')
+      say('You found a cave!')
+      // The light is put away before the scene moves in on the cave.
+      clock.after(reducedMotion ? 400 : 1300, clear)
+    }
+    const shine = (x, y) => {
+      const { box, mouth } = measure()
+      light = { x: Math.max(0, Math.min(box.width, x)), y: Math.max(0, Math.min(box.height, y)) }
+      flashlight.style.setProperty('--x', `${light.x}px`)
+      flashlight.style.setProperty('--y', `${light.y}px`)
+      glow.style.cssText = `left: ${mouth.x}px; top: ${mouth.y}px; width: ${mouth.rx * 2}px; height: ${mouth.ry * 2}px`
+      const inside = insideEllipse(light, mouth)
+      if (inside && !dwell) dwell = clock.after(450, reveal)
+      if (!inside && dwell) { dwell(); dwell = null }
+      return inside
+    }
+    const local = event => {
+      const box = world.getBoundingClientRect()
+      return [event.clientX - box.left, event.clientY - box.top]
+    }
+    const onMove = event => { if (!found && live()) shine(...local(event)) }
+    const onDown = event => {
+      if (found || !live() || event.target.closest('button, .message-hud, .hud-header, dialog')) return
+      if (shine(...local(event))) reveal()
+    }
+    game.addEventListener('pointermove', onMove)
+    game.addEventListener('pointerdown', onDown)
+    // The light starts beside Squidly, away from the cave.
+    const { box } = measure()
+    shine(box.width * .3, box.height * .45)
+    // A slow search gets a hint: the cave mouth glows softly.
+    clock.after(9000, () => { if (!found) stage.classList.add('is-hinting') })
+    focus(stage)
+    return {
+      stop() {
+        game.removeEventListener('pointermove', onMove)
+        game.removeEventListener('pointerdown', onDown)
+        stage.classList.remove('is-found', 'is-hinting')
+        for (const name of ['tabindex', 'role', 'aria-label']) stage.removeAttribute(name)
+      },
+      // The arrow keys move the light; Space or Enter looks where it is.
+      key(key) {
+        if (found) return false
+        const step = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[key]
+        if (step) {
+          const { box } = measure()
+          shine(light.x + step[0] * box.width * .07, light.y + step[1] * box.height * .09)
+        } else if (key === 'Enter' || key === ' ') {
+          if (shine(light.x, light.y)) reveal()
+        } else return false
+        return true
+      },
+    }
+  },
+}
+
+// ── Chapter 2: the lock on the gate ─────────────────────────────────────────
+// Turn the pipes until they carry the light from where it waits, on the left,
+// to the keyhole on the right. The clock starts with the first turn.
+const pipePaths = ['M50 50V0', 'M50 50H100', 'M50 50V100', 'M50 50H0'], sideNames = ['up', 'right', 'down', 'left']
+// What stands at each end of the way, drawn at the scale of a tile (100 high).
+const lockEnds = {
+  light: '<svg viewBox="0 0 42 100" aria-hidden="true"><path d="M17 50H42"/><circle cx="17" cy="50" r="13"/></svg>',
+  keyhole: '<svg viewBox="0 0 42 100" aria-hidden="true"><path d="M0 50H25"/><circle cx="25" cy="50" r="15"/><path class="pipe-keyhole" d="M25 41.5a4.6 4.6 0 0 1 2.6 8.4l1.9 7.6h-9l1.9-7.6a4.6 4.6 0 0 1 2.6-8.4Z"/></svg>',
+}
+
+const pipes = {
+  round({ field, clock, meter, sfx, focus, live, clear, fail, ease, onPress, reducedMotion }) {
+    const level = flowLevel(lockRound), { columns, rows, tiles } = level
+    const row = cell => Math.floor(cell / columns) + 1
+    field.innerHTML = `
+      <div class="pipes" style="--columns: ${columns}; --rows: ${rows}" role="group" aria-label="The lock on the gate: a board of pipes. The light is on the left of row ${row(level.start)}; the keyhole is on the right of row ${row(level.end)}.">
+        <i class="pipe-end is-light" style="grid-area: ${row(level.start)} / 1">${lockEnds.light}</i>${tiles.map((tile, cell) => `
+        <button class="pipe-tile" type="button" style="--turns: 0; grid-area: ${row(cell)} / ${cell % columns + 2}">
+          <svg viewBox="0 0 100 100" aria-hidden="true">${tile.map((open, side) => open ? `<path d="${pipePaths[side]}"/>` : '').join('')}<circle cx="50" cy="50" r="11"/></svg>
+        </button>`).join('')}
+        <i class="pipe-end is-keyhole" style="grid-area: ${row(level.end)} / ${columns + 2}">${lockEnds.keyhole}</i>
+      </div>`
+    const root = field.firstElementChild, buttons = [...root.querySelectorAll('.pipe-tile')], keyhole = root.querySelector('.is-keyhole')
+    const made = tiles.map(() => 0)
+    let lit = 0, started = false, solved = false
+    const glow = () => {
+      const depth = flowLit(level), now = depth.filter(steps => steps >= 0).length
+      buttons.forEach((button, cell) => {
+        button.classList.toggle('is-lit', depth[cell] >= 0)
+        button.style.setProperty('--depth', Math.max(0, depth[cell]))
+        const open = sideNames.filter((_, side) => tiles[cell][side]).join(' and ')
+        const beside = cell === level.start ? ', beside the light' : cell === level.end ? ', beside the keyhole' : ''
+        button.setAttribute('aria-label', `Pipe, row ${row(cell)}, column ${cell % columns + 1}${beside}, open ${open}. ${depth[cell] >= 0 ? 'Lit' : 'Dark'}.`)
+      })
+      // Each pipe the light gains is a note higher.
+      if (now > lit) sfx('ding', climb(now - 1))
+      lit = now
+      if (!flowOpen(level, depth)) return
+      solved = true
+      meter.stop()
+      keyhole.style.setProperty('--depth', depth[level.end] + 1)
+      root.classList.add('is-solved')
+      sfx('found')
+      clock.after(reducedMotion ? 400 : 1000, clear)
+    }
+    buttons.forEach((button, cell) => onPress(button, () => {
+      if (!live() || solved) return
+      if (!started) meter.time(lockRound.seconds * (1 + .3 * ease), () => fail('The light went out!'))
+      started = true
+      tiles[cell] = turned(tiles[cell])
+      made[cell] += 1
+      button.style.setProperty('--turns', made[cell])
+      sfx('flip')
+      glow()
+    }))
+    glow()
+    meter.ready()
+    // The way starts at the pipe beside the light.
+    focus(buttons[level.start])
+    return {
+      stop() {},
+      // The arrow keys walk the board; Space or Enter turns the pipe in focus.
+      key(key) {
+        const step = { ArrowUp: -columns, ArrowDown: columns, ArrowLeft: -1, ArrowRight: 1 }[key]
+        if (!step) return false
+        const from = buttons.indexOf(root.ownerDocument.activeElement), to = from + step
+        if (from < 0) buttons[level.start].focus()
+        else if (to >= 0 && to < buttons.length && (Math.abs(step) > 1 || Math.floor(to / columns) === Math.floor(from / columns))) buttons[to].focus()
+        return true
+      },
+    }
+  },
+}
+
+// ── Chapter 3: the same card twice ──────────────────────────────────────────
+// Cards come one at a time, each saying its word, faster and faster. Same is
+// pressed when a card is the one that came just before it. Missing one, or
+// pressing when the card is new, is a slip.
+const sameIcon = '<svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="12" height="14" rx="2.5"/><path d="M9 7V5.5A2.5 2.5 0 0 1 11.5 3h7A2.5 2.5 0 0 1 21 5.5v9a2.5 2.5 0 0 1-2.5 2.5H15"/><path d="M6.4 14.2l1.9 1.9 3.3-3.6"/></svg>'
+
+const nback = {
+  round({ field, clock, meter, sfx, say, speak, shake, ask, live, clear, fail, ease, onPress, challenge, face, hasArt, reducedMotion }) {
+    const trials = nbackTrials(nbackRound, challenge.words)
+    // A round lost before is dealt a little slower.
+    const seconds = index => nbackPace(nbackRound.seconds, index, trials.length) * (1 + .2 * ease)
+    const picture = id => `<span class="minigame-face${hasArt(id) ? ' has-card-art' : ''}" style="--type-colour: ${cardTypes[cards[id].type].colour}">${face(id)}</span>`
+    field.innerHTML = `
+      <div class="nback">
+        <div class="nback-place" aria-hidden="true"></div>
+        <button class="nback-answer" type="button" data-key="Space" disabled>${sameIcon}<span>Same</span></button>
+      </div>`
+    const root = field.firstElementChild, place = root.querySelector('.nback-place'), button = root.querySelector('.nback-answer')
+    let index = -1, answered = false, left = nbackRound.slips, streak = 0, over = false
+    meter.lights(left, nbackRound.slips)
+    // The button wears its last answer only: the mark of a slip left on it would hide the next right answer.
+    const mark = name => {
+      button.classList.remove('is-right', 'is-wrong')
+      replay(button, name)
+    }
+    const slip = () => {
+      if (over) return
+      left -= 1
+      streak = 0
+      meter.lights(left, nbackRound.slips)
+      sfx('bump')
+      shake()
+      mark('is-wrong')
+      if (!left) fail('Three slips!')
+    }
+    const press = () => {
+      if (!live() || over || index < 1 || answered) return
+      answered = true
+      if (!trials[index].same) { slip(); return }
+      streak += 1
+      mark('is-right')
+      sfx('ding', climb(streak - 1))
+    }
+    const next = () => {
+      // A repeat that went unanswered is a slip.
+      if (index >= 1 && trials[index].same && !answered) slip()
+      if (over) return
+      index += 1
+      if (index === trials.length) {
+        over = true
+        root.classList.add('is-solved')
+        sfx('found')
+        clock.after(reducedMotion ? 300 : 900, clear)
+        return
+      }
+      answered = false
+      // The first card is only watched; then the button wakes up.
+      if (index === 1) {
+        button.disabled = false
+        sfx('go')
+      }
+      const { word } = trials[index]
+      place.innerHTML = picture(word)
+      speak(cards[word].label.toLowerCase())
+      say(cards[word].label.toLowerCase())
+      // Every card leaves before the next comes, so the same card twice is seen to come twice.
+      clock.after(seconds(index) * 700, () => place.firstElementChild?.classList.add('is-leaving'))
+      clock.after(seconds(index) * 1000, next)
+    }
+    onPress(button, press)
+    const begin = () => {
+      // The bar shows how much of the round is left.
+      meter.time(trials.reduce((sum, _, card) => sum + seconds(card), .6), () => {}, { calm: true })
+      clock.after(600, next)
+    }
+    // The cards come by themselves, so the first try waits for Start. Try again has already said go.
+    if (ease) begin()
+    else ask('Start', begin)
+    return {
+      stop() { over = true },
+      // Space or Enter.
+      key(key, repeat) {
+        if (key !== ' ' && key !== 'Enter') return false
+        if (!repeat) press()
+        return true
+      },
+    }
+  },
+}
+
+// ── Chapter 4: the reef maze, then the ride ─────────────────────────────────
+// A maze to solve against the clock: drag, tap or use the arrow keys to draw
+// the way from Squidly to the warm light. The way that was found then turns
+// into a current, and Squidly rides it: one press at every turn, in time.
+const maze = {
+  round({ field, clock, meter, sfx, say, shake, burst, live, clear, fail, ease, bank, characterImage, copy, challenge, reducedMotion }) {
+    const level = bank.maze ??= makeMaze(mazeRound)
+    const { columns, rows, open, start, goal } = level
+    const centre = cell => [cell % columns + .5, Math.floor(cell / columns) + .5]
+    // Every cell draws its top and left wall; the board's own edge closes the rest, but for the way out.
+    const walls = open.map((sides, cell) => {
+      const x = cell % columns, y = Math.floor(cell / columns)
+      return `${sides[0] ? '' : `M${x} ${y}h1`}${sides[3] ? '' : `M${x} ${y}v1`}${x === columns - 1 && cell !== goal ? `M${columns} ${y}v1` : ''}`
+    }).join('') + `M0 ${rows}h${columns}`
+    field.innerHTML = `
+      <div class="maze" style="--columns: ${columns}; --rows: ${rows}; --goal-x: ${centre(goal)[0]}; --goal-y: ${centre(goal)[1]}" role="group" aria-label="A maze of reef. Squidly is on the left; the way out is the warm light on the right.">
+        <i class="maze-goal"></i>
+        <svg viewBox="0 0 ${columns} ${rows}" aria-hidden="true">
+          <polyline class="maze-trail" points=""/>
+          <path class="maze-walls is-shade" d="${walls}"/>
+          <path class="maze-walls" d="${walls}"/>
+          <g class="maze-turns"></g>
+        </svg>
+        <span class="maze-squidly"><img src="${characterImage()}" alt="" draggable="false" /></span>
+        <b class="maze-count" aria-hidden="true"></b>
+      </div>`
+    const root = field.firstElementChild, layer = field.closest('.minigame')
+    const trail = root.querySelector('.maze-trail'), marks = root.querySelector('.maze-turns')
+    const squidly = root.querySelector('.maze-squidly'), counter = root.querySelector('.maze-count')
+    const place = (x, y) => { squidly.style.setProperty('--x', x); squidly.style.setProperty('--y', y) }
+    const draw = route => trail.setAttribute('points', route.map(cell => centre(cell).join(',')).join(' '))
+    let over = false, tap = null, stopFrame = null
+
+    // Part one: find the way. The clock starts with the first move.
+    const solve = () => {
+      const route = [start]
+      let started = false, dragging = false, stepped = 0
+      const step = to => {
+        if (!started) meter.time(mazeRound.seconds * (1 + .3 * ease), () => fail('The tide came in!'))
+        started = true
+        if (to === route.at(-2)) route.pop()
+        else route.push(to)
+        draw(route)
+        place(...centre(to))
+        // A fast drag crosses many cells; it does not need a sound for each.
+        const now = Date.now()
+        if (now - stepped > 60) { stepped = now; sfx('step') }
+        if (to !== goal) return
+        over = true
+        meter.stop()
+        bank.route = route
+        root.classList.add('is-found')
+        sfx('found')
+        say('You found the way!')
+        clock.after(reducedMotion ? 300 : 900, () => { over = false; ride() })
+      }
+      // Runs straight to a cell in the same row or column, if no wall is in between.
+      const reach = target => {
+        const head = route.at(-1), [hx, hy] = centre(head), [tx, ty] = centre(target)
+        if (head === target || (hx !== tx && hy !== ty)) return
+        const side = ty < hy ? 0 : tx > hx ? 1 : ty > hy ? 2 : 3, steps = []
+        for (let cell = head; cell !== target;) {
+          cell = mazeStep(level, cell, side)
+          if (cell < 0) return
+          steps.push(cell)
+        }
+        for (const cell of steps) if (!over) step(cell)
+      }
+      const cellAt = event => {
+        const box = root.getBoundingClientRect()
+        const x = Math.floor((event.clientX - box.left) / box.width * columns), y = Math.floor((event.clientY - box.top) / box.height * rows)
+        return Math.max(0, Math.min(rows - 1, y)) * columns + Math.max(0, Math.min(columns - 1, x))
+      }
+      root.addEventListener('pointerdown', event => {
+        if (!live() || over || bank.route) return
+        dragging = true
+        root.setPointerCapture(event.pointerId)
+        reach(cellAt(event))
+      })
+      root.addEventListener('pointermove', event => {
+        if (!dragging || !live() || over || bank.route) return
+        for (const point of event.getCoalescedEvents?.() ?? [event]) reach(cellAt(point))
+      })
+      for (const name of ['pointerup', 'pointercancel']) root.addEventListener(name, () => { dragging = false })
+      draw(route)
+      place(...centre(start))
+      meter.ready()
+      return key => {
+        const side = ['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'].indexOf(key)
+        if (side < 0) return false
+        if (!live() || over) return true
+        const to = mazeStep(level, route.at(-1), side)
+        if (to >= 0) step(to)
+        else { sfx('bump'); replay(squidly, 'is-bumping') }
+        return true
+      }
+    }
+
+    // Part two: ride the way that was found.
+    const ride = () => {
+      const way = bank.route, turns = routeTurns(way), last = way.length - 1
+      const speed = rideRound.speed * (1 - .12 * ease), reach = rideRound.window * (1 + .2 * ease)
+      // 0 while a turn is still to come, then 1 if it was hit or 2 if it was missed.
+      const done = turns.map(() => 0)
+      // `charged` is where the last turn to cost a light is: a mistake costs one light, never two.
+      let along = 0, moving = false, left = rideRound.slips, streak = 0, charged = -Infinity
+      copy(challenge.ride.prompt, challenge.ride.hint)
+      say(`${challenge.ride.prompt} ${challenge.ride.hint}`)
+      root.classList.remove('is-found')
+      root.classList.add('is-riding')
+      draw(way)
+      marks.innerHTML = turns.map(turn => `<circle cx="${centre(way[turn])[0]}" cy="${centre(way[turn])[1]}" r=".17"/>`).join('')
+      place(...centre(start))
+      meter.away()
+      meter.lights(left, rideRound.slips)
+      const slip = () => {
+        if (over) return
+        left -= 1
+        streak = 0
+        meter.lights(left, rideRound.slips)
+        sfx('bump')
+        shake()
+        replay(squidly, 'is-bumping')
+        // The ride asks for quick, well-timed presses: whoever cannot make them may go on without it.
+        if (!left) fail('Swept off the current!', { skip: true })
+      }
+      const miss = turn => {
+        done[turn] = 2
+        charged = turns[turn]
+        marks.children[turn].classList.add('is-missed')
+        slip()
+      }
+      tap = () => {
+        if (!live() || over || !moving) return
+        // The turn Squidly is at, if it is still to come and close enough.
+        const turn = turns.findIndex((at, index) => !done[index] && Math.abs(at - along) <= reach)
+        if (turn < 0) {
+          // A press beside the turn that was just lost is that same mistake.
+          if (Math.abs(along - charged) <= reach * 2) return
+          // Too early spends the turn it was meant for; a press nowhere near a turn is a slip of its own.
+          const early = turns.findIndex((at, index) => !done[index] && at > along && at - along <= reach * 2)
+          if (early < 0) slip()
+          else miss(early)
+          return
+        }
+        done[turn] = 1
+        streak += 1
+        marks.children[turn].classList.add('is-hit')
+        sfx('ding', climb(streak - 1))
+        const [x, y] = centre(way[turns[turn]])
+        burst(root, x / columns * 100, y / rows * 100)
+        replay(squidly, 'is-kicking')
+      }
+      const frame = elapsed => {
+        // The current runs faster and faster towards home.
+        along = Math.min(last, along + speed * (1 + rideRound.gain * along / last) * elapsed)
+        const cell = Math.min(last - 1, Math.floor(along)), part = along - cell
+        const [ax, ay] = centre(way[cell]), [bx, by] = centre(way[cell + 1])
+        place(ax + (bx - ax) * part, ay + (by - ay) * part)
+        turns.forEach((at, index) => { if (!done[index] && along - at > reach) miss(index) })
+        if (along < last || over) return
+        over = true
+        stopFrame()
+        root.classList.add('is-home')
+        sfx('fanfare')
+        clock.after(reducedMotion ? 300 : 800, clear)
+      }
+      // Three, two, one, at the pace of the current.
+      const count = number => {
+        if (over) return
+        counter.textContent = number || ''
+        sfx(number ? 'tick' : 'go')
+        if (number) { clock.after(2000 / speed, () => count(number - 1)); return }
+        moving = true
+        stopFrame = clock.every(frame)
+      }
+      clock.after(reducedMotion ? 200 : 600, () => count(3))
+    }
+
+    const onDown = event => { if (event.button === 0) tap?.() }
+    layer.addEventListener('pointerdown', onDown)
+    const steer = bank.route ? (ride(), null) : solve()
+    return {
+      stop() { over = true; stopFrame?.(); layer.removeEventListener('pointerdown', onDown) },
+      // The arrow keys draw the way; Space or Enter turns on the ride.
+      key(key, repeat) {
+        if (tap) {
+          if (key !== ' ' && key !== 'Enter') return false
+          if (!repeat) tap()
+          return true
+        }
+        return steer(key)
+      },
+    }
+  },
+}
+
+export const games = { cave, pipes, nback, maze }

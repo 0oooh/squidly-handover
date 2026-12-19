@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#061b30" />
+    <title>Squidly — Guide Me Home</title>
+    <link rel="preload" href="./public/fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./src/cinematic.css" />
+    <link rel="stylesheet" href="./src/tide-gate.css" />
+    <link rel="stylesheet" href="./src/sea-interactions.css" />
+    <link rel="stylesheet" href="./src/start-screen.css" />
+    <link rel="stylesheet" href="./src/gate-reveal.css" />
+    <link rel="stylesheet" href="./src/journey-map.css" />
+    <link rel="stylesheet" href="./src/sentence-reading.css" />
+    <link rel="stylesheet" href="./src/aac-board.css" />
+    <link rel="stylesheet" href="./src/minigames.css" />
+    <link rel="stylesheet" href="./src/chapter-goals.css" />
+    <link rel="stylesheet" href="./ui-preview.css" />
+    <link rel="stylesheet" href="./src/clinical-notes.css" />
+  </head>
+  <body>
+    <main class="game" id="game" data-phase="ready" data-scene="opening-home" data-lighting="ambient" inert>
+      <div class="world">
+        <div class="background" data-water-background></div>
+        <div class="chapter-two-background" data-water-background></div>
+        <div class="chapter-three-background" data-water-background></div>
+        <div class="cutscene-tunnel-background" data-water-background></div>
+        <div class="cutscene-bend-background" data-water-background></div>
+        <div class="cutscene-garden-passage-background" data-water-background></div>
+        <div class="cutscene-canopy-background" data-water-background></div>
+        <div class="opening-ocean-background" data-water-background></div>
+        <div class="home-reef-background" data-water-background></div>
+        <div class="tide-background" data-water-background><div class="tide-door"><i></i></div><div class="tide-compass"></div></div>
+        <div class="opening-veil" aria-hidden="true"></div>
+        <div class="tunnel-motion"><i></i><i></i><i></i></div>
+        <div class="falling-stones"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="darkness"></div>
+        <div class="carried-light"></div>
+        <div class="minigame-stage" id="minigame-stage" hidden></div>
+        <svg class="current" viewBox="0 0 1200 650" aria-hidden="true">
+          <path d="M-60 140C130 28 282 230 488 110S850 36 1260 126" />
+          <path d="M-40 280C160 158 350 366 580 246S932 174 1270 264" />
+          <path d="M-70 430C136 324 390 518 646 402S980 340 1280 418" />
+        </svg>
+        <div class="light-orb"></div>
+        <div class="obstacle-rock"></div>
+        <div class="chapter-two-props">
+          <div class="crab-npc"><img src="./public/crab-guide.webp" width="768" height="512" alt="" draggable="false" /></div>
+          <div class="offered-anchor"></div>
+          <div class="crab-light"></div>
+        </div>
+        <div class="chapter-three-props">
+          <div class="compass-shell-object">
+            <i class="shell-half shell-upper"></i>
+            <i class="shell-half shell-lower"></i>
+            <i class="shell-seam"></i>
+          </div>
+          <div class="compass-object"></div>
+          <div class="compass-route"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <svg width="0" height="0" focusable="false" aria-hidden="true"><defs>
+          <filter id="water-refraction-filter" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency=".018 .026" numOctaves="1" seed="7" result="water" />
+            <feDisplacementMap in="SourceGraphic" in2="water" scale="0" xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+        </defs></svg>
+        <div class="water-refraction" aria-hidden="true"><div class="water-lens"><div class="water-distortion"><div class="water-sample"></div></div></div></div>
+      </div>
+
+      <header class="hud-header">
+        <button class="brand" id="chapter-goals-toggle" type="button" aria-controls="chapter-goals" aria-expanded="false" title="Show this chapter's checklist">
+          <img class="brand-logo" src="./public/squidly-logo.svg" width="195" height="207" alt="" aria-hidden="true" />
+          <span><strong>Squidly</strong><small>Guide Me Home</small></span>
+        </button>
+        <div class="chapter-progress">
+          <span id="chapter-label">Chapter 1</span>
+          <div class="progress-track" aria-hidden="true"><i id="progress-bar"></i></div>
+          <strong id="progress-label">Into the Cave</strong>
+        </div>
+        <button class="restart-button" id="restart-button" type="button" aria-label="Restart game from Chapter 1" title="Restart game from Chapter 1">↻</button>
+      </header>
+
+      <aside class="chapter-goals" id="chapter-goals" aria-live="polite" hidden></aside>
+
+      <div class="actor-camera">
+      <div class="mascot" id="mascot">
+        <div id="mascot-host" aria-label="Squidly"></div>
+      </div>
+      </div>
+
+      <section class="dialogue" id="dialogue" aria-live="polite" hidden>
+        <svg class="dialogue-surface" aria-hidden="true" focusable="false" preserveAspectRatio="none"><path /></svg>
+        <span class="dialogue-speaker" id="dialogue-speaker">Squidly</span>
+        <p id="dialogue-text"></p>
+        <div class="dialogue-controls">
+          <button class="read-sentence" id="read-dialogue" type="button" aria-label="Read dialogue aloud" disabled>
+            <svg class="read-speaker-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Zm4 3a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg>
+            <svg class="read-stop-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+          </button>
+          <button class="continue-button" id="continue-button" type="button" aria-label="Continue">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4l8 8-8 8"/></svg>
+          </button>
+        </div>
+      </section>
+
+      <section class="story-pictures" id="story-pictures" aria-label="Pictures to help retell the journey" hidden>
+        <ol>
+          <li><img src="./public/home-reef.webp" alt="Squidly's home reef"><span>Who & where</span></li>
+          <li><img src="./public/cutscene-opening-ocean.webp" alt="The current swept Squidly away"><span>The problem</span></li>
+          <li><img src="./public/deep-sea-cave.png" alt="Unfamiliar dark water where Squidly felt sad"><span>The feeling</span></li>
+          <li><img src="./public/tide-gate.webp" alt="The gate where Squidly helped Crab"><span>What we did</span></li>
+          <li><img src="./public/home-reef.webp" alt="Back at home, happy again"><span>The ending</span></li>
+        </ol>
+      </section>
+      <button class="skip-button" id="skip-button" type="button" hidden>Skip cutscene</button>
+      <button class="sound-start" id="sound-start" type="button" hidden>Turn sound on</button>
+
+      <section class="cinematic" id="cinematic" aria-live="polite" hidden>
+        <p id="cinematic-caption"></p>
+        <div class="cinematic-title" id="cinematic-title" hidden>
+          <span id="cinematic-chapter">Chapter 2</span>
+          <strong id="cinematic-name">The Echoing Chamber</strong>
+        </div>
+      </section>
+
+      <section class="message-hud" id="message-hud" aria-labelledby="challenge-prompt" hidden>
+        <div class="challenge-copy">
+          <div>
+            <span class="challenge-number" id="challenge-number">Message 1 of 4</span>
+            <div class="challenge-heading">
+              <h1 id="challenge-prompt">Tell Squidly where to go.</h1>
+              <button class="read-sentence" id="read-instructions" type="button" aria-label="Read instructions aloud" disabled>
+                <svg class="read-speaker-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Zm4 3a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg>
+                <svg class="read-stop-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+              </button>
+            </div>
+          </div>
+          <p id="challenge-hint">Build a message, then make Squidly do it.</p>
+          <div class="message-caption" id="message-caption" aria-hidden="true"></div>
+        </div>
+
+        <div class="aac-console" role="group" aria-label="Communication board">
+        <div class="message-row">
+          <div class="message-tools" role="group" aria-label="Message help">
+            <button id="message-hint" type="button" aria-pressed="false" aria-controls="message-slots" title="Show word-category colours in empty spaces">
+              <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 15a6 6 0 1 1 8 0l-1 2H9l-1-2Zm2 5h4M12 1V0M3 5 1 4m20 1 2-1"/></svg><span>Hint</span>
+            </button>
+            <button id="speak-message" type="button" aria-label="Read message aloud" disabled>
+              <svg class="tool-icon tool-speak-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m11 4-6 5H2v6h3l6 5V4Zm4 4a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg>
+              <svg class="tool-icon tool-stop-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg><span data-tool-label>Speak</span>
+            </button>
+          </div>
+          <ol class="message-slots" id="message-slots" aria-label="Message placeholders"></ol>
+          <div class="message-tools" role="group" aria-label="Message actions">
+            <button id="do-button" type="button" disabled>
+              <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4a1 1 0 0 1 1.6-.8l10 8a1 1 0 0 1 0 1.6l-10 8A1 1 0 0 1 8 20Z"/></svg><span>Do it</span>
+            </button>
+            <button id="clear-message" type="button" aria-label="Clear whole message" disabled>
+              <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg><span>Clear all</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="choice-heading">
+          <span>Choose AAC cells</span>
+          <span id="cell-count">4 mixed cells</span>
+        </div>
+        <div class="aac-grid fixed-aac-board" id="aac-grid" role="group" aria-label="Chapter AAC board"></div>
+        <p class="game-status" id="game-status" aria-live="polite">Choose the first word.</p>
+        </div>
+      </section>
+
+      <div class="minigame" id="minigame" hidden></div>
+
+      <section class="chapter-complete" id="chapter-complete" hidden>
+        <span id="complete-label">Chapter 2 complete</span>
+        <h1 id="complete-title">The Echoing Chamber</h1>
+        <p id="complete-copy">The gate opened another path home.</p>
+        <button class="replay-button" id="replay-button" type="button">Play again</button>
+      </section>
+      <div class="sea-bubbles" id="sea-bubbles" role="group" aria-label="Play with the bubbles"></div>
+    </main>
+
+    <section class="start-screen" id="start-screen" role="dialog" aria-modal="true" aria-labelledby="game-title">
+      <div class="start-content">
+        <img class="start-squidly" src="./public/start-squidly.svg" alt="" draggable="false" />
+        <h1 id="game-title"><img src="./public/start-wordmark.svg" alt="Squidly — Guide Me Home" draggable="false" /></h1>
+        <button class="start-play" id="start-button" type="button" aria-label="Start game" disabled>
+          <svg viewBox="-83 -83 166 166" aria-hidden="true">
+            <circle cy="9" r="83" fill="#a66b28" />
+            <circle r="80" fill="currentColor" stroke="#fff3cb" stroke-width="6" />
+            <path d="M-18-29 Q-18-36-11-32 L31-5 Q38 0 31 5 L-11 32 Q-18 36-18 29Z" fill="#133653" />
+          </svg>
+        </button>
+      </div>
+      <p class="start-status" id="start-status" role="status">Getting ready…</p>
+    </section>
+
+    <script type="importmap">{"imports":{"open-mascot":"./node_modules/open-mascot/src/index.js"}}</script>
+    <script type="module" src="./src/main.js"></script>
+    <script type="module" src="./ui-preview-controls.js"></script>
+  </body>
+</html>

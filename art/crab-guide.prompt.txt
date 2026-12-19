@@ -1,0 +1,4 @@
+Built-in image generation. Style reference: public/chapter-02-echoing-chamber.png.
+Selected source: exec-0c823409-584f-4ea0-9fe7-837519d288fb.png. Game copy: public/crab-guide.webp, 768 x 512 with alpha.
+
+Prompt: Create one original cute friendly coral-orange crab, full body, centered and isolated on transparent alpha. Match the reference's softly painted, gently faceted underwater adventure illustration. Broad rounded shell, short raised eye stalks with dark plum pupils and ivory eyes, small smile, tapered walking legs, two asymmetric recognizable pincer claws, one raised in welcome. Terracotta-coral, peach highlights, restrained purple-blue undershadows. Readable at small size. Matte illustration, not a glossy 3D render. No backdrop, floor, text, logo or frame.

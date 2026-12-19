@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="../">
+  <title>Water refraction regression preview</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="src/cinematic.css">
+  <link rel="stylesheet" href="src/tide-gate.css">
+  <link rel="stylesheet" href="src/sea-interactions.css">
+  <style>
+    body { display: block; overflow: auto; background: #061b30; }
+    nav { position: relative; z-index: 100; padding: 16px; color: white; background: #061b30; }
+    select, button { font: inherit; padding: 8px; }
+    #game { position: relative; width: 100%; height: 78vh; min-height: 400px; }
+    output { display: block; font: 14px monospace; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <nav>
+    <label>Scene <select id="scene"></select></label>
+    <button id="sweep">Start pointer sweep</button>
+    <output id="status" aria-live="polite">Preparing real game backgrounds…</output>
+  </nav>
+  <main id="game" class="game" data-phase="play" data-scene="choice" data-lighting="unlit"></main>
+  <script type="module">
+    import { challenges } from './src/chapter-data.js'
+    import { attachWaterRefraction } from './src/water-refraction.js'
+    const game = document.querySelector('#game'), select = document.querySelector('#scene')
+    const button = document.querySelector('#sweep'), status = document.querySelector('#status')
+    // Use the shipped world markup and styles, not a parallel list of plates.
+    const html = new DOMParser().parseFromString(await (await fetch('./index.html')).text(), 'text/html')
+    game.append(document.importNode(html.querySelector('.world'), true))
+    for (const task of challenges) {
+      const option = document.createElement('option')
+      option.value = task.id; option.textContent = `Chapter ${task.chapterIndex + 1}: ${task.id}`
+      select.append(option)
+    }
+    const selectScene = () => {
+      const task = challenges.find(task => task.id === select.value)
+      game.dataset.scene = task.startScene
+      game.dataset.lighting = task.chapterIndex === 0 ? 'unlit' : 'lit'
+    }
+    select.addEventListener('change', selectScene)
+    selectScene(); attachWaterRefraction(game)
+    let running = false, frame = 0
+    button.addEventListener('click', () => {
+      running = !running
+      button.textContent = running ? 'Stop pointer sweep' : 'Start pointer sweep'
+      if (!running) game.dispatchEvent(new Event('pointerleave'))
+    })
+    setInterval(() => {
+      if (running && !document.hidden) {
+        const r = game.getBoundingClientRect()
+        game.dispatchEvent(new PointerEvent('pointermove', {
+          clientX: r.left + r.width * (.79 + .09 * Math.sin(frame++ * .18)),
+          clientY: r.top + r.height * .4, isPrimary: true, pointerType: 'mouse', bubbles: true,
+        }))
+      }
+      const layer = game.querySelector('.water-refraction'), sample = game.querySelector('.water-sample')
+      const source = layer.parentElement
+      const matches = sample.style.backgroundImage === getComputedStyle(source).backgroundImage
+      status.textContent = `Scene: ${game.dataset.scene} | Sample: ${source.className} | Matched: ${matches} | Opacity: ${Number(layer.style.opacity).toFixed(2)}`
+    }, 32)
+  </script>
+</body>
+</html>

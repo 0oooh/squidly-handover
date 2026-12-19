@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Squidly — UI preview</title>
+    <style>
+      html, body { margin: 0; width: 100%; height: 100%; background: #0b2434; }
+      iframe { display: block; width: 100%; height: 100%; border: 0; visibility: hidden; }
+    </style>
+  </head>
+  <body>
+    <!-- Reuse the real game and assets; this page changes presentation only. -->
+    <iframe id="preview-game" title="Squidly game — proposed UI" allow="autoplay"></iframe>
+    <script type="module">
+      const frame = document.querySelector('#preview-game')
+      frame.addEventListener('load', () => {
+        frame.style.visibility = 'visible'
+      })
+      frame.src = './index.html' + (new URLSearchParams(location.search).get('dev') === '1' ? '?dev=1' : '')
+    </script>
+  </body>
+</html>

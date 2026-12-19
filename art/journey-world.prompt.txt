@@ -1,0 +1,15 @@
+Mode: built-in image_gen; full-screen navigable map scenery, replacing parchment presentation.
+
+Use case: illustration-story.
+Asset type: full-screen navigable 2D underwater world map for the game Squidly — Guide Me Home. Landscape 1536x1024, 3:2.
+Primary request: One beautifully art-directed, readable children's adventure game overworld. This is actual game scenery that a camera will pan across, NOT an antique treasure-map sheet or a UI mockup.
+Style: hand-painted 2D gouache with big confident flat shapes, restrained edge texture, very clear silhouettes, gentle top-down/isometric perspective, like a crafted illustrated videogame. Low detail in the open areas. No thin ink hatching, no generic fantasy concept-art haze, no photorealism. More designed and simple than painterly.
+Palette: deep desaturated blue-teal ocean floor, lighter turquoise and dusty aquamarine sandy areas, muted plum rocks, restrained lavender shell, coral-orange accents. Dark peripheral water and illuminated clear landmark areas. Consistent calm ambient underwater light, not spotlights or glitter.
+Composition: a connected ocean-floor landscape filling the complete canvas edge to edge, with broad organic banks and kelp clusters forming four distinct places. No islands above water, no sky, no paper.
+- Rocky cave entrance at x22%,y50%, blue slate arch and deep dark interior, readable opening.
+- Tall ancient sea-stone closed double gate at x49%,y31%, two small coral clusters. Distinct from cave.
+- One very large CLOSED scallop shell with muted pearly lavender ridges in kelp garden at x76%,y51%.
+- A little welcoming shell-house at x87%,y13%, warm small window, the distant home destination.
+Each landmark about 12–16% of image width. Make wide gentle stretches of quiet sandy seabed between them. Keep open spaces directly below these landmarks at x22%,y64%, x49%,y44%, x76%,y64%, x87%,y29%, because our game code adds checkpoint markers there. Organic curving seabed gently guides from bottom-left current area to cave then gate then shell then home, but DO NOT draw route lines.
+Borders: scenery continues to every edge with dark teal ocean floor. No rectangular frame or vignette frame, no parchment, no torn edges, no tan paper, no grunge or dirty texture. No decorative compass.
+NO TEXT, NO labels, NO numbers, NO routes, NO dotted lines, NO marker dots, NO interface elements, NO characters, NO cartoon faces, NO gradients on UI, NO treasure chests. Only the map scenery as a finished flat bitmap.

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Squidly map preview</title>
+    <link rel="stylesheet" href="./styles.css">
+    <link rel="stylesheet" href="./src/journey-map.css">
+    <link rel="stylesheet" href="./src/clinical-notes.css">
+  </head>
+  <body>
+    <main id="map-preview" style="padding:40px">
+      <p>Map preview: uses the game's live map component</p>
+      <p id="preview-selection">Select a step to check its destination.</p>
+      <a href="./">Back to game</a>
+    </main>
+    <script type="module">
+      import { attachJourneyMap } from './src/journey-map.js'
+      import { challenges } from './src/chapter-data.js'
+      const game = document.querySelector('#map-preview')
+      const status = document.querySelector('#preview-selection')
+      let challengeIndex = 0
+      const choose = index => {
+        challengeIndex = index
+        status.textContent = `Selected: ${challenges[index].id}. In the game, this starts the selected scene.`
+      }
+      attachJourneyMap({ game, getProgress: () => ({ challengeIndex, completedMessages: challengeIndex }),
+        canOpen: () => true, onOpen: () => {}, devMode: new URLSearchParams(location.search).has('dev'),
+        onChapterStart: chapter => choose(challenges.findIndex(task => task.chapterIndex === chapter)),
+        onLessonStart: choose,
+      })
+      document.querySelector('#journey-map-toggle').click()
+    </script>
+  </body>
+</html>

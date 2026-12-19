@@ -1,0 +1,68 @@
+.read-sentence {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 9%);
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 160ms ease, color 160ms ease, transform 160ms ease;
+}
+.read-sentence svg { display: block; width: 24px; height: 24px; pointer-events: none; }
+.read-sentence .read-stop-icon { display: none; }
+.read-sentence.is-speaking .read-speaker-icon { display: none; }
+.read-sentence.is-speaking .read-stop-icon { display: block; }
+.read-sentence:hover:not(:disabled), .read-sentence.is-speaking { background: rgb(246 216 153 / 16%); color: #f6d899; }
+.read-sentence:active:not(:disabled) { transform: scale(.94); }
+.read-sentence:disabled { opacity: .4; cursor: default; }
+.read-sentence:focus-visible { outline: 3px solid #f6d899; outline-offset: 3px; }
+.challenge-heading { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.challenge-heading h1 { min-width: 0; }
+/* Speak shows the built sentence where the prompt sits. The prompt keeps its
+   space, so nothing moves, and fades back when the reading ends. */
+.challenge-copy { position: relative; }
+.challenge-copy > * { transition: opacity 240ms ease; }
+.challenge-copy.is-captioning > :not(.message-caption) { opacity: 0; pointer-events: none; }
+.message-caption {
+  position: absolute; inset: 0;
+  display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 0 .28em;
+  color: var(--game-paper);
+  font-family: Fredoka, sans-serif; font-size: clamp(26px, 2.4vw, calc(34 * var(--px))); font-weight: 600; line-height: 1.3;
+  text-shadow: 0 2px 3px #071d2f;
+  opacity: 0; pointer-events: none;
+}
+.challenge-copy.is-captioning .message-caption { opacity: 1; }
+.message-caption span { transition: color 160ms ease; }
+.message-caption .is-current { color: #f6d899; }
+/* Keep both icons on one line, inset from the moving edge of the bubble. */
+.dialogue-controls {
+  position: relative;
+  display: flex;
+  align-items: center;
+  align-self: flex-end;
+  gap: 10px;
+  margin-top: 10px;
+  opacity: var(--dialogue-reveal, 1);
+}
+.dialogue[data-kind="narrator"] { padding-right: 138px; }
+.dialogue[data-kind="narrator"] .dialogue-controls {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  translate: 0 -50%;
+  margin: 0;
+  gap: 12px;
+}
+/* Brief automatic success reactions do not wait for input. */
+.game[data-phase="action"] .dialogue-controls { display: none; }
+.game[data-phase="action"] .dialogue { padding-bottom: 50px; }
+@media (prefers-reduced-motion: reduce) {
+  .challenge-copy > *, .message-caption span { transition: none; }
+  .read-sentence { transition: none; }
+  .read-sentence:active:not(:disabled) { transform: none; }
+}

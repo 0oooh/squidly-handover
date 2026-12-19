@@ -1,0 +1,4 @@
+Use case: precise-object-edit. Image 1 is the EDIT TARGET: the existing painted orange crab game sprite. Change ONLY its smiling mouth into a small downturned sad mouth, and add two subtle worried eyebrows. Keep the EXACT same 768 by 512 composition, transparent background, body silhouette, eye stalks and eye positions, claws, legs, colors, all facets and brushwork, and every pixel outside the small facial region unchanged. Do not alter the pose, lighting, scale, placement, cropping, eyes or pupils. No tears, no text, no new objects. This must be an aligned expression variant for an existing animated sprite rig, so preserving alignment is critical. Genuinely transparent background.
+
+Built-in image_gen edit. Only the mouth area is used by the SVG rig; the generated outer sprite is not used because of background drift.
+Converted to public/crab-sad-face.webp, 768x512, WebP quality 85.
