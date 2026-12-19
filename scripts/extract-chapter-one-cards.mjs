@@ -5,7 +5,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const source = resolve(process.argv[2] ?? join(root, '../game-assets/aac/chapter-01-sheet-large-labels.png'))
+const source = resolve(process.argv[2] ?? join(root, 'source-assets/aac/chapter-01-sheet-large-labels.png'))
 const destination = join(root, 'public/aac/chapter-01')
 // Requires ffmpeg and cwebp on PATH. Pass a PNG path as argv[2] to override the workspace master.
 const sheet = await readFile(source)

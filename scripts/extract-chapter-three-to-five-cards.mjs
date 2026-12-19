@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { laterCardRows } from '../src/card-art.js'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const source = resolve(process.argv[2] ?? join(root, '../game-assets/aac/chapter-03-05-sheet.png'))
+const source = resolve(process.argv[2] ?? join(root, 'source-assets/aac/chapter-03-05-sheet.png'))
 const destination = join(root, 'public/aac/chapter-03-05')
 const sheet = await readFile(source)
 if (sheet.length < 24 || !sheet.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])) || sheet.readUInt32BE(16) !== 3564 || sheet.readUInt32BE(20) !== 2520) {

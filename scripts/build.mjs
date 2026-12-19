@@ -3,7 +3,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const mascotRoot = resolve(projectRoot, '../squidly-mascot-lab/src')
+const mascotRoot = resolve(projectRoot, 'vendor/squidly-mascot-lab/src')
 const distRoot = join(projectRoot, 'dist')
 
 await rm(distRoot, { recursive: true, force: true })

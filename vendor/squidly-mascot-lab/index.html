@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f0e8" />
+    <meta
+      name="description"
+      content="Design, animate, and export the Squidly mascot for accessible web games."
+    />
+    <title>Squidly Mascot Lab</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Alice&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <a class="brand" href="./" aria-label="Squidly Mascot Lab home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>
+          <strong>Squidly</strong>
+          <small>Mascot Lab</small>
+        </span>
+      </a>
+      <div class="header-actions">
+        <span class="save-state" id="save-state"><i></i> Saved locally</span>
+        <button class="quiet-button" type="button" data-action="reset">Reset</button>
+        <button class="primary-button compact" type="button" data-action="export-json">
+          Export mascot
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="preview" aria-label="Mascot preview">
+        <div class="preview-heading">
+          <div>
+            <p class="eyebrow">Live performance</p>
+            <h1 id="preview-title">Idle</h1>
+          </div>
+          <span class="motion-status" id="motion-status">Playing · pose 1</span>
+        </div>
+
+        <div class="stage-shell">
+          <div class="stage-canvas" id="stage-canvas">
+            <div class="stage-glow" aria-hidden="true"></div>
+            <div id="mascot-host" class="mascot-host"></div>
+          </div>
+          <div class="transport" aria-label="Animation controls">
+            <button class="round-button" type="button" data-action="previous-motion" aria-label="Previous motion">
+              <span aria-hidden="true">←</span>
+            </button>
+            <button class="play-button" type="button" data-action="toggle-play" aria-label="Pause animation">
+              <span id="play-icon" aria-hidden="true">Ⅱ</span>
+            </button>
+            <button class="round-button" type="button" data-action="next-motion" aria-label="Next motion">
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="performance-card">
+          <span class="performance-orbit" aria-hidden="true"></span>
+          <div>
+            <strong>Built to stay itself</strong>
+            <p>One vector character, smoothly posed—no regenerated frames or visual drift.</p>
+          </div>
+        </div>
+      </section>
+
+      <aside class="inspector" aria-label="Mascot editor">
+        <div class="tab-list" role="tablist" aria-label="Editor sections">
+          <button role="tab" aria-selected="true" data-tab="design">Design</button>
+          <button role="tab" aria-selected="false" data-tab="expressions">Expressions</button>
+          <button role="tab" aria-selected="false" data-tab="motions">Motions</button>
+          <button role="tab" aria-selected="false" data-tab="export">Export</button>
+        </div>
+        <div class="panel-scroll" id="panel" role="tabpanel" tabindex="0"></div>
+      </aside>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <input id="import-file" type="file" accept="application/json,.json" hidden />
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>

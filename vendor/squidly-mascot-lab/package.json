@@ -1,0 +1,16 @@
+{
+  "name": "squidly-mascot-lab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "UNLICENSED",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node dev-server.mjs",
+    "test": "node --test",
+    "check": "node --test && node scripts/validate-project.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -26,7 +26,7 @@ const rows = [[60, 608], [617, 1165], [1174, 1722], [1731, 2279]]
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   // Requires ffmpeg and cwebp on PATH. Pass the folder holding both sheets as argv[2].
-  const sheets = resolve(process.argv[2] ?? join(root, '../game-assets/aac'))
+  const sheets = resolve(process.argv[2] ?? join(root, 'source-assets/aac'))
   const temporary = await mkdtemp(join(tmpdir(), 'squidly-mulberry-cards-'))
   try {
     for (const { file, rows: ids } of mulberrySheets) {

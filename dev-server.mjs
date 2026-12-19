@@ -4,7 +4,7 @@ import { dirname, extname, join, normalize, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const projectRoot = dirname(fileURLToPath(import.meta.url))
-const mascotRoot = resolve(projectRoot, '../squidly-mascot-lab/src')
+const mascotRoot = resolve(projectRoot, 'vendor/squidly-mascot-lab/src')
 const port = Number(process.env.PORT ?? 4182)
 const types = {
   '.css': 'text/css; charset=utf-8',

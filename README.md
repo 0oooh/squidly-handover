@@ -16,6 +16,32 @@ Each message task shows seven authored choices: all required words and at least 
 
 The four mini-games (added after the second user test) are the arcade part of the adventure. Each takes the whole scene, with no window around it, and is one short round: the task’s instructions stay where a message task shows them, a bar or a few small lights show what is left, and a lost round offers Try again (and, for the timed ride through the reef, Skip). A round lost before is replayed a little gentler, and a game stands still while the map, the menu or the chapter checklist is open. They are played with a mouse, a finger or the keyboard (arrow keys, Space and Enter). They need no message, so they are play between message tasks rather than communication practice, and their timing will not suit every access method; the map can jump past one. The shared frame is in [minigames.js](src/minigames.js), the games in [arcade-games.js](src/arcade-games.js), their rules and every number that sets their difficulty in [minigame-logic.js](src/minigame-logic.js), and their sounds are made by [make-sfx.mjs](scripts/make-sfx.mjs).
 
+## Getting started
+
+Everything needed to keep developing is in this repository; nothing outside it is read.
+
+```bash
+git clone https://github.com/0oooh/squidly-handover.git
+cd squidly-handover
+npm install        # links vendor/open-mascot, no network packages
+npm run dev        # http://127.0.0.1:4182
+npm run check      # tests + project validation
+npm run build      # writes dist/ (what Vercel serves, see vercel.json)
+```
+
+Requires Node.js 20 or later. `dist/` is committed, so run `npm run build` and commit it together with source changes.
+
+| Folder | What it holds |
+| --- | --- |
+| `src/`, `index.html`, `styles.css` | The game. Chapters and tasks are in `src/chapter-data.js`, spoken lines in `src/voice-lines.js`. |
+| `public/` | Shipped art, AAC cards, audio, fonts and recorded voice. |
+| `tests/` | `node --test` suites. |
+| `scripts/` | Build, validation, voice recording, sound effects and card extraction. |
+| `vendor/squidly-mascot-lab/` | The Squidly character: its code (`src/`), editor (`npm run dev` inside the folder) and tests. The game build copies `src/` into `dist/mascot`. |
+| `vendor/open-mascot/` | MIT mascot engine used for expressions. |
+| `source-assets/` | Source AAC sheets the cards are cut from, original backgrounds and the storyboard. |
+| `art/` | Concept art and the prompts used for generated images. |
+
 ## Run locally
 
 ```bash
@@ -89,6 +115,7 @@ Proprietary to Squidly. Only Squidly and people it authorises may use this code;
 
 ## Third-party material
 
+- **Squidly character code** (`vendor/squidly-mascot-lab`): proprietary to Squidly, under the same terms as this repository.
 - **open-mascot** (`vendor/open-mascot`): MIT, copied from [open-mascot-studio](https://github.com/0oooh/open-mascot-studio).
 - **Mulberry Symbols** (`public/aac/mulberry`): © Steve Lee, [CC BY-SA 2.0 UK](https://creativecommons.org/licenses/by-sa/2.0/uk/), from [mulberrysymbols.org](https://mulberrysymbols.org/), on cards exported from Squidly AAC.
 - **Fredoka** (`public/fonts`): SIL Open Font License, see `public/fonts/Fredoka-OFL.txt`.
