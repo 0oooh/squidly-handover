@@ -83,6 +83,10 @@ npm run build
 
 The prototype uses the existing private Squidly SVG runtime and matching illustrated backgrounds. It does not require WebGL or a physics engine.
 
+## Licence
+
+Proprietary to Squidly. Only Squidly and people it authorises may use this code; see [LICENSE.md](LICENSE.md).
+
 ## Third-party material
 
 - **open-mascot** (`vendor/open-mascot`): MIT, copied from [open-mascot-studio](https://github.com/0oooh/open-mascot-studio).
