@@ -24,7 +24,7 @@ const lessons = {
   'move-rock': ['Clear the way', 'rock'], 'enter-cave': ['Go inside', 'go'],
   'ask-crab-for-help': ['Ask for help', 'ask'], 'reject-anchor': ['Say no', 'no'],
   'request-light': ['Ask for the light', 'light'], 'open-echo-gate': ['Open the gate', 'pipes'],
-  'touch-compass-shell': ['Wake the shell', 'hand'], 'shell-pictures': ['Spot the same card', 'shell'],
+  'touch-compass-shell': ['Wake the shell', 'hand'], 'shell-pictures': ['Match the pairs', 'shell'],
   'get-compass': ['Get the compass', 'compass'], 'use-compass': ['Find the way', 'compass'],
   'align-compass': ['Place the compass', 'place'], 'understand-crab': ['How does Crab feel?', 'heart'],
   'offer-help': ['Offer help', 'ask'], 'plan-tide-crossing': ['First, then…', 'sequence'],

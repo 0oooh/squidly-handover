@@ -154,9 +154,11 @@ export const chapters = [
         retry: { cue: 'The shell has not noticed us yet. It needs a gentle touch first.', hint: 'Choose TOUCH SHELL to wake it.', cards: { open: 'It is still asleep. Let’s get its attention before opening it.', rock: 'That is the rock. Which object are we trying to wake?' } },
       },
       {
-        id: 'shell-pictures', game: 'nback', words: ['touch', 'open', 'get', 'use', 'shell', 'compass', 'rock'],
-        milestone: 'Spot the same card', practice: 'Watch the cards come one at a time, and answer when a card is the same as the one just before it.',
-        prompt: 'Is it the same as the last card?', hint: 'Press Same when the shell shows the same card twice in a row.',
+        id: 'shell-pictures', game: 'pairs',
+        // Four are dealt in each round: words met so far, with pictures that are easy to tell apart.
+        words: ['go', 'cave', 'light', 'rock', 'no', 'ask', 'want', 'crab', 'help', 'anchor', 'touch', 'open'],
+        milestone: 'Match the pairs', practice: 'Turn over two cards at a time, and remember where each word is.',
+        prompt: 'Match the pairs!', hint: 'Turn over two cards at a time. Every pair opens the shell a little more.',
         startScene: 'chapter3-shell-awake', successScene: 'chapter3-shell-open',
         successLine: 'It opened—there’s a compass inside!', nextCutscene: 'compass-revealed',
       },
@@ -216,7 +218,7 @@ export const chapters = [
     id: 'home-again', number: 5, title: 'Home Again', practiceFocus: 'Tell the Journey', openingCutscene: 'chapter5-opening',
     // Reuse familiar AAC symbols throughout the chapter. No five-card visual
     // answer set, scene screenshots, or completed-action captions in the bank.
-    board: ['squidly', 'sad', 'happy', 'is', 'away', 'and', 'cave', 'gate', 'home', 'current', 'compass', 'help', 'crab'],
+    board: ['squidly', 'sad', 'happy', 'is', 'away', 'and', 'cave', 'gate', 'home', 'current', 'compass', 'anchor', 'help', 'crab'],
     challenges: [
       { id: 'story-character', milestone: 'Who was there?', practice: 'Recall the main character and where the story began.', prompt: 'Who is this story about?', hint: 'Choose the character, then the place where the story began.',
         target: ['squidly', 'home'], cardIds: ['squidly', 'sad', 'happy', 'cave', 'gate', 'home', 'crab'], startScene: 'chapter5-home', successScene: 'chapter5-home', successLine: 'My story began at home.', nextCutscene: 'story-problem' },
@@ -224,9 +226,15 @@ export const chapters = [
         target: ['current', 'away'], cardIds: ['squidly', 'sad', 'away', 'cave', 'home', 'current', 'crab'], startScene: 'chapter5-current', successScene: 'chapter5-current', successLine: 'The current swept me away.', nextCutscene: 'story-feeling' },
       { id: 'story-feeling', milestone: 'How did it feel?', practice: 'Recall how Squidly felt when the journey began.', prompt: 'How did Squidly feel?', hint: 'Alone in unfamiliar water, Squidly missed home.',
         target: ['squidly', 'sad'], cardIds: ['squidly', 'sad', 'happy', 'away', 'home', 'current', 'crab'], startScene: 'chapter5-alone', successScene: 'chapter5-alone', successLine: 'I felt sad. I missed my reef.', nextCutscene: 'story-route' },
-      { id: 'story-route', milestone: 'Remember the journey', practice: 'Choose familiar symbols for five key memories and arrange them in story order.', prompt: 'Put the journey in order.', hint: 'Choose five memories from shelter to home. CRAB means the first meeting; GATE means the final gate.',
-        target: ['cave', 'crab', 'compass', 'gate', 'home'], cardIds: ['cave', 'gate', 'home', 'current', 'compass', 'help', 'crab'], startScene: 'chapter5-route', successScene: 'chapter5-route', successLine: 'That is the way I travelled!', nextCutscene: 'story-help',
-        retry: { cue: 'Think about a place, someone you met, and something you found. Which came earlier?', hint: 'Tell the journey aloud or point as you remember. Then check the order of your cards.', order: 'Look at two neighbouring cards. Which memory came earlier? Remember: the first meeting with Crab and the final gate.', cards: {} } },
+      { id: 'story-route', milestone: 'Remember the journey', practice: 'Choose familiar symbols for five key memories and arrange them in story order.', prompt: 'Put the journey in order.', hint: 'Choose five memories in order, from the cave to home.',
+        // The slots are the steps of the story, and Speak tells each chosen memory as a sentence.
+        steps: ['First', 'Next', 'Then', 'After that', 'Finally'],
+        tells: { cave: 'we went into the cave', crab: 'we met Crab', compass: 'we found the compass', gate: 'we opened the gate', home: 'we came home', current: 'the current swept us away', anchor: 'we took the anchor' },
+        // Just as true: Crab's own gate opened before the compass was found, and Crab was met again at the last gate.
+        otherOrders: [['cave', 'crab', 'gate', 'compass', 'home'], ['cave', 'compass', 'crab', 'gate', 'home']],
+        target: ['cave', 'crab', 'compass', 'gate', 'home'], cardIds: ['cave', 'gate', 'home', 'current', 'compass', 'anchor', 'crab'], startScene: 'chapter5-route', successScene: 'chapter5-route', successLine: 'That is the way I travelled!', nextCutscene: 'story-help',
+        retry: { cue: 'Think about a place, someone you met, and something you found. Which came earlier?', hint: 'Tell the journey aloud or point as you remember. Then check the order of your cards.', order: 'Look at two neighbouring cards. Which memory came earlier?',
+          cards: { current: 'The current came before the cave. Start with the cave.', anchor: 'We said no to the anchor. What did we find inside the shell?' } } },
       { id: 'story-help', milestone: 'Helping a friend', practice: 'Recall what Squidly did to help someone along the way.', prompt: 'What did Squidly do for a friend?', hint: 'Crab helped Squidly in the cave. At the last gate, it was Squidly’s turn to help. Who needed help?',
         target: ['help', 'crab'], cardIds: ['squidly', 'sad', 'happy', 'gate', 'home', 'help', 'crab'], startScene: 'chapter5-friend', successScene: 'chapter5-friend', successLine: 'I helped Crab, and we crossed together.', nextCutscene: 'story-ending' },
       { id: 'story-ending', milestone: 'Tell the ending', practice: 'Describe where Squidly is and how Squidly feels in a short sentence, then retell the journey.', prompt: 'How did the story end?', hint: 'Make a sentence about Squidly: where are they now, and how do they feel?',
@@ -331,7 +339,7 @@ export const cutscenes = {
   ],
   'shell-awake': [
     { speaker: 'Narrator', text: 'A compass-shaped light traced the seam of the shell.', scene: 'chapter3-shell-awake', animation: 'surprised' },
-    { speaker: 'Squidly', text: 'The shell is showing pictures and saying their words. Maybe it will open if we spot the same one twice in a row!', scene: 'chapter3-shell-awake', animation: 'curious' },
+    { speaker: 'Squidly', text: 'Cards are floating out of the shell! Maybe it will open if we match all the pairs.', scene: 'chapter3-shell-awake', animation: 'curious' },
   ],
   'compass-revealed': [
     { speaker: 'Narrator', text: 'The shell opened. A tiny compass turned inside.', scene: 'chapter3-shell-open', animation: 'curious' },

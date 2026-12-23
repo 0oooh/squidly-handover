@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile, stat } from 'node:fs/promises'
-import { cards, challenges, cutscenes } from '../src/chapter-data.js'
+import { challenges, chapters, cutscenes } from '../src/chapter-data.js'
 import { soundFiles } from '../src/audio.js'
-import { coverPoint, flowLevel, flowLit, flowOpen, insideEllipse, lockRound, makeMaze, mazeRound, mazeStep, nbackPace, nbackRound, nbackTrials, rideRound, routeTurns, turned } from '../src/minigame-logic.js'
+import { coverPoint, flowLevel, flowLit, flowOpen, insideEllipse, lockRound, makeMaze, mazeRound, mazeStep, pairsDeal, pairsRound, rideRound, routeTurns, turned } from '../src/minigame-logic.js'
 
 const games = Object.fromEntries(challenges.filter(task => task.game).map(task => [task.game, task]))
 const read = path => readFile(new URL(`../${path}`, import.meta.url), 'utf8')
@@ -11,7 +11,7 @@ const read = path => readFile(new URL(`../${path}`, import.meta.url), 'utf8')
 const seeded = seed => () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32
 
 test('four tasks are mini-games, each with instructions, a success line and a way back into the story', () => {
-  assert.deepEqual(Object.keys(games), ['cave', 'pipes', 'nback', 'maze'])
+  assert.deepEqual(Object.keys(games), ['cave', 'pipes', 'pairs', 'maze'])
   for (const task of Object.values(games)) {
     for (const field of ['milestone', 'practice', 'prompt', 'hint', 'successLine', 'startScene', 'successScene']) assert.ok(task[field]?.length > 3, `${task.id}: ${field}`)
     assert.ok(cutscenes[task.nextCutscene], `${task.id}: ${task.nextCutscene}`)
@@ -29,13 +29,10 @@ test('every game is one short round, hard enough to lose', () => {
   assert.deepEqual(lockRound.size, [3, 3])
   assert.ok(lockRound.reach >= 5 && lockRound.reach <= 9)
   assert.ok(lockRound.seconds <= 45)
-  // Is it the same as the last card? Easy to follow, so the cards come faster and faster.
-  assert.ok(nbackRound.same >= 3 && nbackRound.same < nbackRound.cards / 2)
-  const [slowest, fastest] = nbackRound.seconds
-  assert.ok(fastest < slowest && fastest >= 1, 'the last cards still leave time to hear the word')
-  const length = Array.from({ length: nbackRound.cards }, (_, index) => nbackPace(nbackRound.seconds, index, nbackRound.cards)).reduce((sum, seconds) => sum + seconds)
-  assert.ok(length <= 35, 'a round is over in about half a minute')
-  assert.ok(nbackRound.slips <= 3 && rideRound.slips <= 3)
+  // Three rows of three with the shell in the middle: eight cards.
+  assert.equal(pairsRound.pairs * 2 + 1, 9)
+  assert.ok(pairsRound.look >= 800, 'two cards that differ stay long enough to be seen and heard')
+  assert.ok(rideRound.slips <= 3)
   assert.ok(mazeRound.seconds <= 60)
   assert.ok(mazeRound.turns[0] >= 8, 'the ride always has a fair number of turns')
   assert.ok(rideRound.window * 2 < 1, 'the press windows of two neighbouring turns never overlap')
@@ -90,22 +87,45 @@ test('the lock has one way from the light to the keyhole, starts dark and can al
   }
 })
 
-test('a round of cards has exactly the planned repeats, and none by chance', () => {
-  const words = games.nback.words, { cards: count, same } = nbackRound
-  assert.ok(new Set(words).size >= 3)
-  words.forEach(id => assert.ok(cards[id], id))
+test('a deal holds two of each of four different words, met before the shell is reached', () => {
+  const { words } = games.pairs
+  assert.equal(new Set(words).size, words.length)
+  // The shell is the middle of the board, and the compass is still hidden inside it.
+  for (const id of ['shell', 'compass']) assert.ok(!words.includes(id), id)
+  const before = new Set(chapters.slice(0, 3).flatMap(chapter => chapter.board))
+  words.forEach(id => assert.ok(before.has(id), id))
+  assert.ok(chapters.slice(0, 3).every(chapter => words.some(id => chapter.board.includes(id))), 'words from every chapter so far')
+  const dealt = new Set()
   for (let seed = 1; seed <= 200; seed++) {
-    const round = nbackTrials(nbackRound, words, seeded(seed))
-    assert.equal(round.length, count)
-    round.forEach((card, index) => {
-      assert.ok(words.includes(card.word))
-      // The first card has nothing before it.
-      assert.equal(card.same, index > 0 && card.word === round[index - 1].word, `seed ${seed}, card ${index}`)
-    })
-    assert.equal(round.filter(card => card.same).length, same)
+    const cards = pairsDeal(pairsRound, words, seeded(seed))
+    assert.equal(cards.length, 8)
+    assert.equal(new Set(cards).size, 4)
+    for (const id of cards) assert.equal(cards.filter(other => other === id).length, 2)
+    dealt.add(cards.join())
   }
-  // The time from one card to the next shrinks evenly from the first card to the last.
-  assert.deepEqual([0, 5, 10].map(index => nbackPace([2, 1], index, 11)), [2, 1.5, 1])
+  assert.ok(dealt.size > 190, 'Try again deals other cards')
+})
+
+test('remembering wins the pairs, guessing seldom does', () => {
+  const random = seeded(7), rounds = 2000
+  const misses = remembers => {
+    const dealt = pairsDeal(pairsRound, games.pairs.words, random), seen = new Set(), left = new Set(dealt.keys())
+    const any = list => list[Math.floor(random() * list.length)]
+    let missed = 0
+    while (left.size) {
+      const known = [...left].filter(card => remembers && seen.has(card))
+      const sure = known.find(card => known.some(other => other !== card && dealt[other] === dealt[card]))
+      const fresh = [...left].filter(card => !known.includes(card))
+      const first = sure ?? any(fresh)
+      const second = known.find(card => card !== first && dealt[card] === dealt[first]) ?? any(fresh.filter(card => card !== first))
+      if (dealt[first] === dealt[second]) { left.delete(first); left.delete(second) } else missed += 1
+      seen.add(first).add(second)
+    }
+    return missed
+  }
+  const wins = remembers => Array.from({ length: rounds }, () => misses(remembers)).filter(missed => missed < pairsRound.lights).length / rounds
+  assert.ok(wins(true) > .98, 'a player who remembers every card')
+  assert.ok(wins(false) < .25, 'a player who only guesses')
 })
 
 test('a maze has one way between any two cells, and its way through runs from the left edge to the right', () => {
@@ -171,7 +191,7 @@ test('the page hosts the mini-games with no window around them, and the game han
     const leaving = main.slice(main.indexOf(`const ${name} =`)).split('\n}\n')[0]
     assert.match(leaving, /minigames\.stop\(\)/, name)
   }
-  assert.match(play, /export const games = \{ cave, pipes, nback, maze \}/)
+  assert.match(play, /export const games = \{ cave, pipes, pairs, maze \}/)
   // One round that can be lost and tried again, a little gentler each time.
   for (const state of ['playing', 'waiting', 'cleared']) assert.match(shell, new RegExp(`enter\\('${state}'\\)`), state)
   assert.match(shell, /ask\('Try again', build, reason, skip\)/)
@@ -192,21 +212,22 @@ test('the instructions of a mini-game stand clear of the foot of the screen, and
   assert.match(css, /#game \.minigame \{[^}]*padding: 92px 24px calc\(134 \* var\(--px\) \+ var\(--minigame-foot\)\);/)
 })
 
-test('Same answers to a press, to Space and to Enter, and shows its key', async () => {
+test('cards are turned over two at a time, by a press or from the keyboard, around the shell of the scene', async () => {
   const [css, play] = await Promise.all(['src/minigames.css', 'src/arcade-games.js'].map(read))
-  const game = play.slice(play.indexOf('const nback = {'), play.indexOf('// ── Chapter 4'))
-  assert.match(game, /<button class="nback-answer" type="button" data-key="Space" disabled>/)
-  assert.match(game, /onPress\(button, press\)/)
-  assert.match(game, /if \(key !== ' ' && key !== 'Enter'\) return false\n\s+if \(!repeat\) press\(\)/)
-  assert.match(css, /\.nback-answer::after \{\s*content: attr\(data-key\)/)
-  // One card at a time, and each leaves before the next comes: the same card twice is seen to come twice.
-  assert.match(game, /<div class="nback-place" aria-hidden="true"><\/div>/)
-  assert.match(game, /classList\.add\('is-leaving'\)/)
-  // The first card has nothing before it, so the button sleeps until the second.
-  assert.match(game, /if \(index === 1\) \{\n\s+button\.disabled = false/)
-  // The button wears its last answer only: the mark of a slip left on it would hide the next right answer.
-  assert.match(game, /button\.classList\.remove\('is-right', 'is-wrong'\)\n\s+replay\(button, name\)/)
-  assert.doesNotMatch(game, /replay\(button, 'is-/)
+  const game = play.slice(play.indexOf('const pairs = {'), play.indexOf('// ── Chapter 4'))
+  assert.match(game, /onPress\(button, \(\) => \{\n\s+if \(!live\(\) \|\| busy \|\| button\.classList\.contains\('is-up'\)\) return/)
+  // The next card need not wait for the last two to turn back, and every card says its word.
+  assert.match(game, /if \(open\.length === 2\) turnBack\(\)/)
+  assert.match(game, /speak\(word\(card\)\)/)
+  assert.match(game, /'face down'/, 'a card says which side is up to a screen reader')
+  // Each pair opens the shell further: the same two halves that lie in the scene.
+  assert.match(game, /<i class="shell-half shell-upper"><\/i><i class="shell-half shell-lower"><\/i>/)
+  assert.match(game, /shell\.style\.setProperty\('--open', count \/ pairsRound\.pairs\)/)
+  assert.match(css, /\.pairs-shell \.shell-upper \{\s*transform:[^;]*var\(--open, 0\)/)
+  // A lost round begins again with a look at the cards.
+  assert.match(game, /turnAll\(Boolean\(ease\)\)/)
+  // Safari shows both sides of a turning card without its own spelling.
+  assert.match(css, /-webkit-backface-visibility: hidden; backface-visibility: hidden/)
 })
 
 test('a lost ride through the reef can be skipped, and no other round', async () => {

@@ -27,8 +27,8 @@ const setup = (words = ['Tell', 'Squidly', 'where']) => {
     contains: button => buttons.includes(button),
     addEventListener(name, callback) { events[name] = callback },
   }
-  const said = [], audio = { settings: { speech: true }, subscribe(callback) { this.sync = callback; callback() } }
-  attachWordReading([container], { supported: true, speak: (...args) => said.push(args) }, audio)
+  const said = []
+  attachWordReading([container], { supported: true, speak: (...args) => said.push(args) })
   const settle = () => {
     for (let i = 0; i < 300 && frames.size; i++) {
       const callbacks = [...frames.values()]; frames.clear()
@@ -36,7 +36,7 @@ const setup = (words = ['Tell', 'Squidly', 'where']) => {
     }
   }
   const fire = (type, button = buttons[1], rest = {}) => events[type]({ target: button, relatedTarget: null, pointerType: 'mouse', ...rest })
-  return { buttons, doc, globalEvents, settle, fire, audio, said, reduce }
+  return { buttons, doc, globalEvents, settle, fire, said, reduce }
 }
 
 test('clicked word releases magnification on pointer exit even while focused', () => {
@@ -65,12 +65,11 @@ test('keyboard focus remains visible; pointer press freezes the moving hit targe
   assert.equal(buttons[1].css['--word-hover'], 0)
 })
 
-test('cancel, blur, hidden page, TTS off and reduced motion never leave expanded words', () => {
-  for (const operation of ['pointercancel', 'blur', 'hidden', 'off', 'reduce']) {
-    const { buttons, doc, fire, settle, globalEvents, audio, reduce } = setup()
+test('cancel, blur, hidden page and reduced motion never leave expanded words', () => {
+  for (const operation of ['pointercancel', 'blur', 'hidden', 'reduce']) {
+    const { buttons, doc, fire, settle, globalEvents, reduce } = setup()
     fire('pointerover'); settle()
-    if (operation === 'off') { audio.settings.speech = false; audio.sync() }
-    else if (operation === 'reduce') { reduce.matches = true; fire('pointerout') }
+    if (operation === 'reduce') { reduce.matches = true; fire('pointerout') }
     else if (operation === 'hidden') { doc.hidden = true; globalEvents.visibilitychange() }
     else globalEvents[operation]()
     settle()
@@ -82,17 +81,12 @@ test('words on another wrapped line are not shifted', () => {
   assert.equal(wordShift({ offsetTop: 40, offsetLeft: 0 }, { offsetTop: 0, offsetLeft: 80, offsetWidth: 60 }), 0)
 })
 
-test('narration words read individually and obey the same speech toggle', async () => {
+test('narration words read individually', async () => {
   const words = ['The', 'light', 'revealed', 'a', 'narrow', 'entrance']
-  const { buttons, fire, audio, said } = setup(words)
+  const { buttons, fire, said } = setup(words)
   for (const button of buttons) fire('click', button)
   assert.deepEqual(said.map(call => call[0]), words)
-  audio.settings.speech = false; audio.sync()
-  for (const button of buttons) { assert.ok(button.disabled); fire('click', button) }
-  assert.equal(said.length, words.length)
-  audio.settings.speech = true; audio.sync(); fire('click', buttons[1])
-  assert.equal(said.at(-1)[0], 'light')
   const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8')
-  assert.match(main, /attachWordReading\(\[elements\.challengePrompt, elements\.challengeHint, elements\.dialogueText\], speech, audio\)/)
+  assert.match(main, /attachWordReading\(\[elements\.challengePrompt, elements\.challengeHint, elements\.dialogueText\], speech\)/)
   assert.match(main, /const renderDialogueText = text => renderWords\(elements\.dialogueText, text\)/)
 })

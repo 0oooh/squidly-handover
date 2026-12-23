@@ -1,4 +1,5 @@
 import { createDefinition, applyExpressionMotion } from 'open-mascot'
+import { answerFor } from './game.js'
 
 const studioAngry = createDefinition().expressions.angry
 
@@ -33,7 +34,8 @@ export const applyPokeMotion = (pose, elapsedMs, reducedMotion = false) => {
 
 export const retryLine = (challenge, message, attempts = 1) => {
   if (message.some(id => !id) || message.length !== challenge.target.length) return null
-  if (message.every((id, index) => id === challenge.target[index])) return null
+  const answer = answerFor(challenge, message)
+  if (message.every((id, index) => id === answer[index])) return null
   if (challenge.target.every(id => message.includes(id))) {
     return challenge.retry?.order ?? 'I recognise those cards! Let’s try a different order.'
   }

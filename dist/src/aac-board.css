@@ -2,15 +2,13 @@
 #game .message-hud {
   max-height: 66dvh;
   padding: 12px 24px 12px;
-  /* The dock supplies contrast; do not darken the whole lower scene behind it. */
+  /* The paper supplies contrast; do not darken the whole lower scene behind it. */
   background: none;
 }
 #game .message-hud:not([hidden]) {
   animation: aac-sheet-enter 620ms cubic-bezier(.16, 1, .3, 1) backwards;
 }
 @keyframes aac-sheet-enter {
-  /* An opacity-animated ancestor isolates the backdrop during entry. Slide
-     the sheet without fading its ancestor so the glass can sample the world. */
   from { transform: translateY(calc(100% + 24px)); }
   to { transform: translateY(0); }
 }
@@ -29,7 +27,7 @@
   min-width: 0; max-width: 100%;
   overflow-x: auto; overscroll-behavior-x: contain;
   justify-content: safe center; gap: 8px; padding: 4px;
-  scrollbar-width: thin; scrollbar-color: #89a8bd transparent;
+  scrollbar-width: thin; scrollbar-color: #8a6634 transparent;
 }
 /* A slot is one board column, empty or filled: adding, removing or clearing
    words never resizes the row. */
@@ -53,15 +51,6 @@
   overflow: hidden;
   border-radius: calc(var(--card-radius) - var(--card-border));
 }
-/* The same remove mark on every chosen card; the whole card is the target. */
-#game .message-slot .remove-hint {
-  display: grid; place-items: center;
-  position: absolute; top: 4px; right: 4px; width: 20px; height: 20px;
-  border-radius: 50%;
-  background: #24364a; color: #fff;
-  font-size: calc(15 * var(--px)); font-weight: 500; line-height: 1; text-shadow: none;
-  pointer-events: none;
-}
 #game .aac-console {
   position: relative;
   isolation: isolate;
@@ -72,60 +61,19 @@
   /* Content inside a card clips at radius minus border, so corners stay concentric. */
   --card-radius: 12px;
   pointer-events: auto;
-  width: min(1640px, 100%);
-  margin: 12px auto 0;
-  padding: 12px;
-  border: 1px solid rgb(220 242 255 / 34%);
-  border-top-color: rgb(241 250 255 / 55%);
-  border-radius: 22px;
-  background: rgb(10 30 47 / 94%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 18%), inset 0 -1px 0 rgb(0 10 24 / 18%), 0 12px 32px rgb(0 10 24 / 18%);
+  width: max(min(1280px, 78%), 1000px);
+  margin: 12px auto 6px;
+  padding: 13px;
 }
-/* One bounded backdrop layer only. The cards and text themselves stay opaque. */
-@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  #game .aac-console {
-    /* A pale reflection, not a navy overlay: retain the underlying scenery
-       and give even an unlit cave a visible frosted surface. */
-    background: linear-gradient(135deg, rgb(241 249 255 / 9%), rgb(194 225 250 / 3%) 65%);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-  }
-}
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  #game .aac-console {
-    background: #102c3c;
-    border-color: #a4bfce;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
-/* The map is a sheet of old paper behind the board, not a second board. The
-   sheet is drawn outside the content box, so switching designs never moves
-   the AAC cells. The SVG has no viewBox: it redraws its torn edge and creases
-   for whatever size this box is instead of being stretched to it. */
-#game .aac-console:is([data-design="map"], [data-design="scroll"]) {
-  border-color: transparent;
-  background: none;
-  box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-#game .aac-console[data-design="map"]::before {
-  content: ''; position: absolute; z-index: -1; inset: -18px -18px -12px;
-  pointer-events: none;
-  background: url('../public/aac-map-paper.svg') 0 0 / 100% 100% no-repeat;
-  /* Its own layer, so redrawing the cards never redraws the paper. */
-  will-change: transform;
-}
-/* The scroll is one painted sheet with rolled ends, drawn as a nine-slice:
-   rolls and curls keep their drawn shape and only the plain paper between
-   them stretches. Its paper body lines up with the board's own edge, so the
-   rolls sit outside it; the board narrows just enough to keep them on screen. */
-#game .aac-console[data-design="scroll"] { width: max(min(1280px, 78%), 1000px); margin-bottom: 6px; }
-#game .aac-console[data-design="scroll"]::before {
+/* The board is a scroll: one painted sheet with rolled ends, drawn as a
+   nine-slice, so rolls and curls keep their drawn shape and only the plain
+   paper between them stretches. Its paper body lines up with the board's own
+   edge, so the rolls sit outside it; the board is just narrow enough to keep
+   them on screen. */
+#game .aac-console::before {
   --s: .5;
   content: ''; position: absolute; z-index: -1;
-  inset: calc(6px - 55px * var(--s)) calc(6px - 85px * var(--s)) calc(6px - 48px * var(--s)) calc(6px - 96px * var(--s));
+  inset: calc(7px - 55px * var(--s)) calc(7px - 85px * var(--s)) calc(7px - 48px * var(--s)) calc(7px - 96px * var(--s));
   pointer-events: none;
   border-style: solid;
   border-width: calc(82px * var(--s)) calc(172px * var(--s)) calc(112px * var(--s)) calc(172px * var(--s));
@@ -133,17 +81,14 @@
 }
 /* Below desktop the board needs its full width for seven cards: thinner rolls instead. */
 @media (max-width: 1180px) {
-  #game .aac-console[data-design="scroll"] { width: min(1640px, 100%); margin-bottom: 0; }
-  #game .aac-console[data-design="scroll"]::before { --s: .3; }
+  #game .aac-console { width: min(1640px, 100%); margin-bottom: 0; }
+  #game .aac-console::before { --s: .3; }
 }
-#game .aac-console:is([data-design="map"], [data-design="scroll"]) .message-slot:not(.is-filled) {
+#game .aac-console .message-slot:not(.is-filled) {
   border-color: #6f5229;
   background: #fff3d647;
 }
-#game .aac-console:is([data-design="map"], [data-design="scroll"]) .empty-role { color: #4a3718; }
-#game .aac-console:is([data-design="map"], [data-design="scroll"]) .message-slot.has-category-hint .empty-label { color: #493d28; }
-#game .aac-console:is([data-design="map"], [data-design="scroll"]) .message-tools button:focus-visible { outline-color: #3d3059; }
-#game .aac-console:is([data-design="map"], [data-design="scroll"]) :is(.message-slots, #aac-grid) { scrollbar-color: #8a6634 transparent; }
+#game .empty-role { color: #4a3718; }
 /* Keep progress/error announcements available to screen readers, not on canvas. */
 #game .aac-console .game-status {
   position: absolute;
@@ -168,7 +113,7 @@
   padding: 4px;
   overflow-x: auto;
   scrollbar-width: thin;
-  scrollbar-color: #89a8bd transparent;
+  scrollbar-color: #8a6634 transparent;
   overscroll-behavior-x: contain;
   touch-action: pan-x pan-y;
 }
@@ -259,7 +204,7 @@
 #game .message-tools button:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.07); }
 #game .message-tools button:active:not(:disabled),
 #game .message-tools #message-hint[aria-pressed="true"] { transform: translateY(4px); box-shadow: 0 1px 0 var(--tool-edge); }
-#game .message-tools button:focus-visible { outline: 3px solid #fffaf0; outline-offset: 5px; }
+#game .message-tools button:focus-visible { outline: 3px solid #3d3059; outline-offset: 5px; }
 /* When the slots and both groups cannot share a line, the slots take a row of
    their own and the two groups stay paired beneath them. Five-word messages
    leave the least side room, so they reach that point on wider screens. */
@@ -278,17 +223,17 @@
   #game .message-tools button:active:not(:disabled),
   #game .message-tools #message-hint[aria-pressed="true"] { transform: none; }
 }
-#game .aac-console .message-slot.has-category-hint:not(.is-filled) {
+#game .aac-console .message-slot.has-hint:not(.is-filled) {
   border-color: var(--hint-colour);
   transition: border-color 240ms ease;
 }
-#game .message-slot.has-category-hint .empty-label {
+#game .message-slot.has-hint .empty-label {
   display: block; position: static; width: auto; height: auto; margin: 0 4px 8px;
-  clip-path: none; overflow: visible; white-space: normal;
-  color: var(--hint-colour); font-size: calc(11 * var(--px)); line-height: 1.2;
+  clip-path: none; overflow: visible; white-space: normal; text-wrap: balance;
+  /* Room for two lines everywhere, so that the labels above stay level. */
+  min-height: 2.4em;
+  color: #493d28; font-size: calc(16 * var(--px)); line-height: 1.2;
 }
-/* The role already names the category: keep it centred without a repeat. */
-#game .message-slot.has-category-hint .empty-label:empty { display: none; }
 /* All board cards share the same track and outer ratio. Only their internal
    layout differs; story captions get two lines without resizing the card. */
 #game #aac-grid.fixed-aac-board .aac-cell.has-story-art {
@@ -322,11 +267,7 @@
 }
 #game .message-slot.has-story-art { min-width: 148px; aspect-ratio: auto; align-self: center; }
 #game .message-slot.has-story-art button { height: auto; min-height: 0; }
-#game .message-slot.has-story-art .remove-hint { color: white; text-shadow: 0 1px 3px #000; }
 @media (max-width: 600px) {
   #game .message-hud { padding-inline: 8px; }
-  #game .aac-console { padding: 8px; border-radius: 16px; }
-  #game .aac-console[data-design="map"]::before { inset: -8px; }
-  #game .aac-console[data-design="scroll"] { width: calc(100% - 34px); }
-  #game .aac-console[data-design="scroll"]::before { --s: .3; }
+  #game .aac-console { width: calc(100% - 34px); padding: 9px; }
 }

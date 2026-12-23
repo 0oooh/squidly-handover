@@ -8,7 +8,7 @@ The game combines speech-bubble dialogue, environmental animation and chapter-tr
 | --- | --- |
 | 1 — Into the Cave | Search the dark water for shelter (mini-game: a search with a small patch of sight), then get a light, move the rock and enter the cave with action messages. |
 | 2 — The Echoing Chamber | Ask Crab for help, say no to the anchor Crab offers, request Crab’s light, then open the gate by turning the pipes of its lock until they lead the light to the keyhole (mini-game: a pipe puzzle against the clock). |
-| 3 — The Compass Shell | Wake the shell, spot the cards it shows twice in a row (mini-game: cards one at a time, faster and faster; press Same on a repeat), collect its compass and place it on the stone marker. Combines the original shell and spatial-instruction chapters. |
+| 3 — The Compass Shell | Wake the shell, match the pairs of cards that float out of it (mini-game: turn over two cards at a time), collect its compass and place it on the stone marker. Combines the original shell and spatial-instruction chapters. |
 | 4 — The Way Across | Understand why Crab is sad, offer help, plan opening the gate before crossing, then find the way through a reef maze and ride the current along that same way, pressing at every turn (mini-game: a maze, then timing). Combines sequencing and the social problem into one encounter. |
 | 5 — Home Again | Recall the character, problem, feeling, route, helpful action and ending; hear a recap, then retell the adventure freely. |
 
@@ -87,15 +87,16 @@ Optional settings in `.env.local`: `ELEVENLABS_VOICE_ID` (Squidly),
 Squidly's) and `ELEVENLABS_MODEL_ID` (default `eleven_multilingual_v2`). The
 game plays a recording whenever one exists for the text, with the word bounce
 following the recorded timing, and falls back to the browser voice otherwise
-(for example a Speak message other than the right answer). The menu then credits
-the voice as AI-generated. ElevenLabs' free plan does not allow commercial use;
+(for example a Speak message other than the right answer). The journey retold in
+Chapter 5 is recorded sentence by sentence, so any order of it is heard in the
+recorded voice. With recordings the menu credits the voice as AI-generated. ElevenLabs' free plan does not allow commercial use;
 check the plan before shipping recordings. The lines come from `src/voice-lines.js`.
 
 ## Music
 
 All five chapters and the cave search use the underwater theme. Chapter
-films use the ambient pad. Pipes, memory and the reef maze share an arcade
-track. The Music slider controls all three tracks.
+films use the ambient pad. The pipes, the pairs and the reef maze share an
+arcade track. The Music buttons in the menu set the volume of all three tracks.
 The game crossfades over 2.4 seconds and lowers the music during speech.
 [Audio credits](public/audio/CREDITS.md) lists the authors, CC0 sources and
 conversion details. [Music settings](src/music.js) maps scenes to local files.

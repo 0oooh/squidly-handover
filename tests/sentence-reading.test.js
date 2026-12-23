@@ -6,14 +6,9 @@ import { attachSentenceReading, spokenWords } from '../src/sentence-reading.js'
 import { createWordSpeech } from '../src/speech.js'
 
 const setup = (supported = true) => {
-  const utterances = [], timers = new Map(), listeners = [], events = {}
+  const utterances = [], timers = new Map(), events = {}
   let nextTimer = 0
-  const audio = {
-    settings: { speech: true }, ducked: false,
-    duck(value) { this.ducked = value },
-    subscribe(callback) { listeners.push(callback); callback(this.settings) },
-    setSpeech(value) { this.settings.speech = value; listeners.forEach(callback => callback(this.settings)) },
-  }
+  const audio = { ducked: false, duck(value) { this.ducked = value } }
   const win = {
     document: { hidden: false, addEventListener(key, fn) { events[key] = fn } },
     addEventListener(key, fn) { events[key] = fn },
@@ -40,7 +35,7 @@ const setup = (supported = true) => {
   attachSentenceReading([
     { button: instructions, containers: [prompt, hint], label: 'Read instructions aloud' },
     { button: dialogue, containers: [line], label: 'Read dialogue aloud' },
-  ], speech, audio)
+  ], speech)
   return { audio, speech, win, events, instructions, dialogue, prompt, hint, line, utterances, timers }
 }
 
@@ -87,22 +82,6 @@ test('second click stops; another sentence or word replaces the current speech',
   speech.speak('cave')
   assert.equal(dialogue.attributes['aria-label'], 'Read dialogue aloud')
   assert.equal(dialogue.classList.contains('is-speaking'), false)
-})
-
-test('the shared setting cancels and disables both buttons; enabling does not autoplay', () => {
-  const { instructions, dialogue, audio, utterances } = setup()
-  dialogue.click()
-  audio.setSpeech(false)
-  for (const button of [instructions, dialogue]) {
-    assert.equal(button.disabled, true)
-    assert.equal(button.classList.contains('is-speaking'), false)
-    button.click()
-  }
-  assert.equal(utterances.length, 1)
-  assert.equal(audio.ducked, false)
-  audio.setSpeech(true)
-  assert.equal(instructions.disabled, false)
-  assert.equal(utterances.length, 1)
 })
 
 test('completion, errors, cancellation and leaving the page restore the button and music', () => {
@@ -186,17 +165,16 @@ test('reading aloud bounces each word as the voice reaches it, in prompts and ev
   assert.deepEqual(words.map(({ text, start }) => [text, start]), [['Look', 0], ['the', 7], ['cave!', 11], ['Go', 17], ['in.', 20]])
   assert.deepEqual(words.map(entry => entry.element), [look, the, cave, go, into])
 
-  const calls = [], utterances = [], listeners = []
+  const calls = [], utterances = []
   const pulse = { follow: list => calls.push(['follow', list.length]), start: () => calls.push(['start']), mark: index => calls.push(['mark', index]), stop: () => calls.push(['stop']) }
-  const audio = { settings: { speech: true }, duck() {}, subscribe(callback) { listeners.push(callback); callback(this.settings) } }
   const win = {
     document: { hidden: false, addEventListener() {} }, addEventListener() {}, setTimeout: () => 1, clearTimeout() {},
     SpeechSynthesisUtterance: class { constructor(text) { this.text = text } },
     speechSynthesis: { getVoices: () => [], cancel() {}, speak(value) { utterances.push(value) } },
   }
-  const speech = createWordSpeech(audio, win)
+  const speech = createWordSpeech({ duck() {} }, win)
   const handlers = {}, button = { classList: { add() {}, remove() {} }, setAttribute() {}, addEventListener: (key, fn) => { handlers[key] = fn } }
-  attachSentenceReading([{ button, containers: [prompt, hint], label: 'Read instructions aloud' }], speech, audio, pulse)
+  attachSentenceReading([{ button, containers: [prompt, hint], label: 'Read instructions aloud' }], speech, pulse)
   calls.length = 0
   handlers.click()
   assert.deepEqual(calls[0], ['follow', 5])

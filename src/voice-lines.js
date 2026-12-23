@@ -30,8 +30,10 @@ export const voiceLines = () => {
     add(retry?.order ?? defaultOrder, 'squidly')
     if (!retry) add(`Let’s try another message. ${task.hint}`, 'squidly')
     for (const line of [retry?.hint, retry?.cue, ...Object.values(retry?.cards ?? {})]) add(line, 'squidly')
-    // Speak reads the built message; the right answer is the one worth recording.
-    add(messageText(task.target), 'narrator')
+    // Speak reads the built message; the right answer is the one worth recording. A story
+    // is told a sentence at a time, so every memory is recorded in every place.
+    if (task.steps) task.steps.forEach((_, at) => task.cardIds.forEach(id => add(messageText(task.steps.map((_, index) => index === at ? id : null), task), 'narrator')))
+    else add(messageText(task.target), 'narrator')
   }
   for (const line of pokeLines) add(line, 'squidly')
   for (const item of discoveries) add(item.line, 'squidly')

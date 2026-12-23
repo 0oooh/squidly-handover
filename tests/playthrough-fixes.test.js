@@ -6,17 +6,38 @@ import { dialoguePlacement } from '../src/dialogue-anchor.js'
 import { slotHint, attachMessageHint } from '../src/message-hint.js'
 import { messageText } from '../src/message-text.js'
 
-test('hint colours come from the target category in every chapter, including official cards', () => {
+test('a hint says what the missing word means, in its category colour, without giving away a word on the board', () => {
+  const said = new Map()
   for (const challenge of challenges.filter(task => task.target)) {
-    challenge.target.forEach((id, index) => assert.equal(slotHint(challenge, index), cardTypes[cards[id].type]))
+    const names = challenge.cardIds.flatMap(id => cards[id].label.toLowerCase().split(' '))
+    challenge.target.forEach((id, index) => {
+      const { clue, colour } = slotHint(challenge, index)
+      assert.equal(colour, cardTypes[cards[id].type].colour)
+      assert.ok(clue.length > 8 && clue.length <= 26, `${id}: ${clue}`)
+      const given = clue.toLowerCase().match(/[a-z]+/g).filter(word => names.includes(word) && !['into', 'on', 'and', 'is', 'for', 'then'].includes(word))
+      assert.deepEqual(given, [], `${challenge.id} ${id}: ${clue}`)
+      assert.ok(!clue.toLowerCase().split(/[^a-z]+/).includes(id), `${id}: ${clue}`)
+      said.set(clue, id)
+    })
+    // Two places of one message never share a clue.
+    assert.equal(new Set(challenge.target.map((_, index) => slotHint(challenge, index).clue)).size, challenge.target.length)
   }
+  assert.equal(said.size, 34, 'one clue for every word that is an answer somewhere')
+})
+
+test('the hint follows the order the player has started, where more than one is right', () => {
+  const route = challenges.find(challenge => challenge.id === 'story-route')
+  const compass = slotHint(route, 2).clue, gate = slotHint(route, 3).clue
+  assert.notEqual(compass, gate)
+  assert.equal(slotHint(route, 3, ['cave', 'crab', 'gate', null, null]).clue, compass)
+  assert.equal(slotHint(route, 2, ['cave', 'compass', null, null, null]).clue, slotHint(route, 1).clue)
 })
 
 test('hint toggles, persists through card edits, resets for a task/restart and cannot be used during action', () => {
   const messages = challenges.filter(task => task.target)
   let click, challenge = messages[0], editable = true, renders = 0
   const button = { setAttribute(k, v) { this[k] = v }, addEventListener(_, fn) { click = fn } }
-  const controller = attachMessageHint({ button, getChallenge: () => challenge, canEdit: () => editable, render: () => renders++ })
+  const controller = attachMessageHint({ button, getChallenge: () => challenge, getMessage: () => [], canEdit: () => editable, render: () => renders++ })
   const slot = () => ({ labels: [], colours: [], classes: [], dataset: {}, classList: { add(v) { this.values = [v] } },
     style: { setProperty(k, v) { this[k] = v } }, setAttribute(k, v) { this[k] = v },
     label: {}, querySelector() { return this.label } })
@@ -24,12 +45,8 @@ test('hint toggles, persists through card edits, resets for a task/restart and c
   click(); assert.equal(button['aria-pressed'], 'true')
   const hinted = slot(); controller.apply(hinted, 0, false)
   assert.equal(hinted.style['--hint-colour'], cardTypes.action.colour)
-  assert.equal(hinted.label.textContent, 'Action')
-  assert.equal(hinted['aria-label'], 'Message slot 1. Hint: Action.')
-  // A slot already labelled with the role "Action" keeps the colour without repeating the word.
-  const named = slot(); named.dataset.role = 'Action'; controller.apply(named, 0, false)
-  assert.equal(named.style['--hint-colour'], cardTypes.action.colour)
-  assert.equal(named.label.textContent, '')
+  assert.equal(hinted.label.textContent, 'Take it with you')
+  assert.equal(hinted['aria-label'], 'Message slot 1. Hint: Take it with you.')
   const filled = slot(); controller.apply(filled, 0, true)
   assert.equal(filled.style['--hint-colour'], undefined)
   controller.sync(); assert.equal(button['aria-pressed'], 'true')
@@ -84,13 +101,12 @@ test('journey selects familiar AAC cues without a visually distinct answer set; 
   assert.ok(route.target.every(id => chapters.slice(0, 4).some(chapter => chapter.board.includes(id))), 'use previously encountered symbols')
   assert.notDeepEqual(chapters[4].board.filter(id => route.target.includes(id)), route.target)
   assert.ok(chapters[4].board.length > route.target.length)
-  assert.match(route.hint, /CRAB means the first meeting; GATE means the final gate/)
+  assert.equal(route.hint, 'Choose five memories in order, from the cave to home.')
   assert.doesNotMatch(route.hint + route.retry.hint + cutscenes['story-route'][0].text, /all five scene cards|Cave, ask Crab|five events/)
   const ending = challenges.find(challenge => challenge.id === 'story-ending')
   assert.equal(ending.target.map(id => cards[id].label).join(' '), 'SQUIDLY IS HOME AND HAPPY')
   assert.equal(messageText(ending.target), 'Squidly is home and happy.')
-  const reversed = messageText([...route.target].reverse())
-  assert.equal(reversed, 'home gate compass crab cave', 'reading must preserve a wrong order')
+  assert.match(messageText([...route.target].reverse(), route), /^First, we came home\. .* Finally, we went into the cave\.$/, 'reading must preserve a wrong order')
 })
 
 test('a correct message hides the whole board while Squidly reacts, in every scene', async () => {

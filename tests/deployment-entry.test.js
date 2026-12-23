@@ -34,7 +34,7 @@ test('the game entry loads the clinician and settings menu, not just the preview
   const read = path => readFile(new URL(`../${path}`, import.meta.url), 'utf8')
   const [game, controls, css] = await Promise.all([read('index.html'), read('ui-preview-controls.js'), read('ui-preview.css')])
   assert.match(game, /<script type="module" src="\.\/ui-preview-controls.js"><\/script>/)
-  for (const id of ['game-menu-toggle', 'clinician-toggle', 'speech-toggle', 'music-volume', 'effects-volume']) {
+  for (const id of ['game-menu-toggle', 'clinician-toggle', 'audio-notice']) {
     assert.ok(controls.includes(`id="${id}"`))
   }
   assert.match(controls, /panel.prepend\(restart\)/)

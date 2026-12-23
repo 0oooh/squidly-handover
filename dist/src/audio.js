@@ -13,13 +13,11 @@ export const soundFiles = {
   tick: 'tick.mp3', go: 'go.mp3', found: 'found.mp3', fanfare: 'fanfare.mp3', lose: 'lose.mp3',
 }
 const storageKey = 'squidly-audio-v1'
-const defaults = { speech: true, music: 0.22, effects: 0.5 }
+const defaults = { music: 0.2, effects: 0.5 }
 export const musicFadeSeconds = 2.4
-export const audioSettings = saved => ({
-  speech: typeof saved?.speech === 'boolean' ? saved.speech : defaults.speech,
-  ...Object.fromEntries(['music', 'effects'].map(key => [key,
-    Number.isFinite(saved?.[key]) ? Math.max(0, Math.min(1, saved[key])) : defaults[key]])),
-})
+// Volumes go in steps of 10%, the steps of the menu's minus and plus buttons.
+export const audioSettings = saved => Object.fromEntries(Object.keys(defaults).map(key => [key,
+  Number.isFinite(saved?.[key]) ? Math.max(0, Math.min(10, Math.round(saved[key] * 10))) / 10 : defaults[key]]))
 
 export const createGameAudio = (win = window) => {
   const doc = win.document

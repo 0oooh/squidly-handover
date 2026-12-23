@@ -17,7 +17,9 @@ const roleOf = Object.fromEntries(Object.entries(roles).flatMap(([role, ids]) =>
 
 export const roleNames = Object.keys(roles)
 
-export const slotRole = (target, index) => {
+export const slotRole = ({ target, steps }, index) => {
+  // Where the task is to put memories in order, the places are the steps of the story.
+  if (steps) return steps[index]
   const id = target[index]
   // A message that starts with HELP tells Squidly what to do.
   if (id === 'help' && index === 0) return 'Action'

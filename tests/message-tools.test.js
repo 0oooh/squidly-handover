@@ -6,18 +6,17 @@ import { attachMessageTools, clearMessage } from '../src/message-tools.js'
 const setup = () => {
   const button = () => ({ disabled: true, textContent: '', attrs: {}, setAttribute(k, v) { this.attrs[k] = v }, addEventListener(_, fn) { this.click = fn } })
   const read = button(), clear = button(), preview = { textContent: '' }
-  let state = { challengeIndex: 2, attempts: 3, cardIds: ['go', 'cave'], message: ['go', null, 'cave'] }, editable = true, listener, audioListener
+  let state = { challengeIndex: 2, attempts: 3, cardIds: ['go', 'cave'], message: ['go', null, 'cave'] }, editable = true, listener
   const spoken = [], captions = []
   const caption = { show: text => captions.push(['show', text]), hide: () => captions.push(['hide']), start() {}, mark() {} }
-  const audio = { settings: { speech: true }, subscribe(fn) { audioListener = fn; fn() } }
   const speech = {
     supported: true,
     subscribe(fn) { listener = fn; fn(null) },
     cancel() { listener(null) },
     speak(text, element, options) { spoken.push(text); this.options = options; listener(element) },
   }
-  const tools = attachMessageTools({ read, clear, preview, caption, speech, audio, getState: () => state, canEdit: () => editable, onEdit: next => { state = next } })
-  return { read, clear, preview, speech, audio, spoken, captions, caption, tools, state: () => state, lock() { editable = false; tools.sync() }, off() { audio.settings.speech = false; speech.cancel(); audioListener() } }
+  const tools = attachMessageTools({ read, clear, preview, caption, speech, getState: () => state, canEdit: () => editable, onEdit: next => { state = next } })
+  return { read, clear, preview, speech, spoken, captions, caption, tools, state: () => state, lock() { editable = false; tools.sync() } }
 }
 
 test('there is no Delete control: a chosen card removes itself, Clear all empties the row', async () => {
@@ -65,15 +64,12 @@ test('Speak captions exactly what it reads and gives the prompt back when it sto
   assert.equal(t.speech.options.onBoundary, t.caption.mark)
   t.read.click()
   assert.deepEqual(t.captions.at(-1), ['hide'])
-  // A reading that never begins (speech off) never shows a caption.
-  t.off()
-  t.read.click()
-  assert.deepEqual(t.captions.filter(([kind]) => kind === 'show').length, 1)
 })
 
-test('speech off affects reading only; locked gameplay rejects all tool actions', () => {
+test('missing speech support affects reading only; locked gameplay rejects all tool actions', () => {
   const t = setup()
-  t.off()
+  t.speech.supported = false
+  t.tools.sync()
   assert.equal(t.read.disabled, true)
   assert.equal(t.clear.disabled, false)
   t.read.click()

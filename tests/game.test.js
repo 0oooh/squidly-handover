@@ -18,7 +18,7 @@ test('five continuous chapters keep all seven communication themes around four m
   assert.ok(hasMessage(1, 'want light'), 'request')
   assert.ok(hasMessage(1, 'no anchor'), 'rejection')
   assert.deepEqual(challenges.filter(task => task.game).map(task => [task.chapterIndex + 1, task.chapterStep + 1, task.game]),
-    [[1, 1, 'cave'], [2, 4, 'pipes'], [3, 2, 'nback'], [4, 4, 'maze']])
+    [[1, 1, 'cave'], [2, 4, 'pipes'], [3, 2, 'pairs'], [4, 4, 'maze']])
   assert.ok(hasMessage(2, 'put compass on rock'), 'spatial instruction')
   assert.ok(hasMessage(3, 'first open gate then go'), 'dependent action sequence')
   assert.ok(hasMessage(3, 'crab sad because gate closed'), 'feeling and cause')
@@ -60,7 +60,8 @@ test('chapter boards group word categories from left to right', () => {
 
 test('chapter vocabulary is complete; each message task shows seven ordered choices including all answers and distractors', () => {
   // Answers of the four tasks that became mini-games stay on the board as distractors.
-  const distractorOnly = [[], ['no', 'anchor'], ['open'], ['happy'], []]
+  // The anchor of Chapter 5 is a memory of something that never happened.
+  const distractorOnly = [[], ['no', 'anchor'], ['open'], ['happy'], ['anchor']]
   chapters.forEach((chapter, chapterIndex) => {
     const used = new Set([...chapter.challenges.flatMap(challenge => challenge.target ?? []), ...distractorOnly[chapterIndex]])
     assert.deepEqual(new Set(chapter.board), used)
@@ -77,6 +78,17 @@ test('chapter vocabulary is complete; each message task shows seven ordered choi
       assert.ok(state.cardIds.filter(id => !challenge.target.includes(id)).length >= 2)
     })
   })
+})
+
+test('the journey is right in every order it really happened, and checked against the closest one', () => {
+  const index = challenges.findIndex(challenge => challenge.id === 'story-route')
+  const check = message => checkMessage({ ...createChapterState(index), message })
+  for (const order of ['cave crab compass gate home', 'cave crab gate compass home', 'cave compass crab gate home']) assert.equal(check(order.split(' ')).correct, true, order)
+  for (const order of ['cave gate crab compass home', 'crab cave compass gate home', 'cave crab compass home gate', 'current cave crab compass home', 'cave crab anchor gate home']) assert.equal(check(order.split(' ')).correct, false, order)
+  // Only the two swapped cards are marked, whichever true order the rest follows.
+  assert.deepEqual(check(['crab', 'cave', 'compass', 'gate', 'home']).wrongIndices, [0, 1])
+  assert.deepEqual(check(['crab', 'cave', 'gate', 'compass', 'home']).wrongIndices, [0, 1])
+  assert.deepEqual(check(['cave', 'crab', 'anchor', 'gate', 'home']).wrongIndices, [2])
 })
 
 test('authored task boards survive selection, retries, advancement and replay without reshuffling', () => {

@@ -7,7 +7,9 @@ const verbs = { get: 'gets', move: 'moves', touch: 'touches', open: 'opens', use
 
 // Format the chosen message, never the target answer. Incomplete or unsupported
 // combinations remain literal so grammar assistance cannot silently solve a task.
-export const messageText = message => {
+export const messageText = (message, { steps, tells } = {}) => {
+  // A story told step by step: one sentence for every memory chosen so far, in the order chosen.
+  if (steps) return message.map((id, index) => id && `${steps[index]}, ${tells[id]}.`).filter(Boolean).join(' ')
   const literal = message.filter(Boolean).map(id => cards[id].label.toLowerCase()).join(' ')
   if (!message.length || !message.every(Boolean)) return literal
   if (message.every(id => cards[id].story)) {

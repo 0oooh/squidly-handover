@@ -57,8 +57,8 @@
 #game .minigame-time i { display: block; width: calc(var(--left, 1) * 100%); height: 100%; border-radius: inherit; background: #d2f0ff; }
 #game .minigame-time.is-low i { background: #ff8f7d; animation: minigame-low 500ms ease-in-out infinite alternate; }
 
-/* Start, or Try again: one round button in the middle of the board, and Skip
-   beside it where a round may be skipped. */
+/* Try again: one round button in the middle of the board, and Skip beside it
+   where a round may be skipped. */
 #game .minigame-ask {
   position: absolute; inset: 0;
   display: grid; place-content: center; justify-items: center; gap: 18px;
@@ -71,8 +71,8 @@
 }
 #game .minigame-ask p:empty { display: none; }
 #game .minigame-ask div { display: flex; align-items: center; gap: 30px; }
-#game .minigame-ask button, #game .nback-answer {
-  --tool-size: clamp(88px, 17cqh, 124px);
+#game .minigame-ask button {
+  --tool-size: calc(116 * var(--px)); --tool-colour: var(--game-gold); --tool-rim: #fff0c7; --tool-edge: var(--game-gold-edge);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
   width: var(--tool-size); height: var(--tool-size); padding: 0;
   border: 3px solid var(--tool-rim); border-radius: 50%;
@@ -82,14 +82,12 @@
   cursor: pointer;
   transition: transform 120ms ease, box-shadow 120ms ease, filter 120ms ease;
 }
-#game .minigame-ask button { --tool-size: calc(116 * var(--px)); --tool-colour: var(--game-gold); --tool-rim: #fff0c7; --tool-edge: var(--game-gold-edge); }
 /* Skip is the quieter of the two. */
 #game .minigame-ask .minigame-skip { --tool-size: calc(94 * var(--px)); --tool-colour: #cfe6f2; --tool-rim: #f1fafd; --tool-edge: #6b8ea3; }
 #game .minigame-ask button[hidden] { display: none; }
 #game .minigame .tool-icon { width: calc(var(--tool-size) * .33); height: calc(var(--tool-size) * .33); fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
-#game .minigame :is(.tool-icon.is-solid, .tool-icon .is-solid) { fill: currentColor; stroke: none; }
-#game .minigame :is(.minigame-ask button, .nback-answer):hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.07); }
-#game .minigame :is(.minigame-ask button, .nback-answer):active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 var(--tool-edge); }
+#game .minigame-ask button:hover { transform: translateY(-2px); filter: brightness(1.07); }
+#game .minigame-ask button:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--tool-edge); }
 #game .minigame button:focus-visible { outline: 3px solid #fffaf0; outline-offset: 4px; }
 
 /* A game waits while the map, the menu or the chapter checklist is open. */
@@ -199,51 +197,60 @@
 #game .pipes.is-solved :is(.pipe-tile, .pipe-end) svg { animation: pipes-open 900ms ease both; }
 @keyframes pipes-open { 35% { filter: drop-shadow(0 0 16px rgb(190 236 255 / 98%)); scale: 1.06; } }
 
-/* ── Chapter 3: the same card twice ────────────────────────────────────── */
-#game .nback {
-  --tool-size: clamp(84px, 20cqh, 132px);
-  /* One place the shape of an AAC card, as large as the board allows above the button and its key. */
-  --card: min((100cqh - var(--tool-size) - 80px) * 659 / 549, 100cqw - 48px, 560px);
-  display: grid; justify-items: center; gap: 22px;
-  /* Room for the key under the button. */
-  padding-bottom: 52px;
+/* ── Chapter 3: the cards from the shell ───────────────────────────────── */
+/* The giant shell comes forward, into the middle of its cards. */
+#game[data-game="pairs"] .chapter-three-props { opacity: 0; }
+#game .pairs {
+  /* Nine places the shape of an AAC card: eight cards, and the shell in the middle. */
+  --gap: clamp(8px, 2cqh, 18px);
+  --card: min((100cqh - 2 * var(--gap)) / 3 * 659 / 549, (100cqw - 2 * var(--gap)) / 3, 340px);
+  display: grid; grid-template-columns: repeat(3, var(--card)); gap: var(--gap);
 }
-#game .nback-place {
-  position: relative; container-type: size;
-  width: var(--card); aspect-ratio: 659 / 549;
-  border: 2px dashed rgb(184 218 231 / 40%); border-radius: 14px;
-  background: rgb(7 35 58 / 62%);
+/* The cards come out of the shell, one after another. */
+#game .pairs-card {
+  grid-area: var(--row) / var(--column);
+  aspect-ratio: 659 / 549; padding: 0; border: 0; border-radius: 12px;
+  background: none; perspective: 900px; cursor: pointer;
+  animation: pairs-deal 420ms cubic-bezier(.2, .9, .3, 1) calc(var(--order) * 55ms) backwards;
+  transition: translate 140ms ease;
 }
-/* A card lies over its place, edge to edge. It comes from the right and leaves to the left. */
-#game .nback-place .minigame-face {
-  position: absolute; inset: -2px; width: auto; height: auto;
-  animation: nback-come 220ms cubic-bezier(.2, .9, .3, 1) both; transition: opacity 200ms ease, translate 200ms ease;
+#game .pairs-card:hover:not(.is-up) { translate: 0 -4px; }
+#game .pairs-card.is-pair { cursor: default; }
+#game .pairs-turn {
+  position: relative; display: block; width: 100%; height: 100%;
+  transform-style: preserve-3d; transition: transform 300ms cubic-bezier(.3, 1.2, .5, 1);
 }
-#game .nback-place .minigame-face.is-leaving { opacity: 0; translate: -34% 0; }
-#game .nback-place .minigame-face strong { font-size: clamp(14px, 7cqh, calc(30 * var(--px))); }
-#game .nback-answer { position: relative; --tool-colour: #8bd4bd; --tool-rim: #c9f4e5; --tool-edge: #3b8978; }
-#game .nback-answer:disabled { opacity: .5; filter: saturate(.6); cursor: default; }
-/* The key that presses it, under the button. */
-#game .nback-answer::after {
-  content: attr(data-key);
-  position: absolute; left: 50%; top: calc(100% + 18px); translate: -50% 0;
-  display: grid; place-items: center; box-sizing: border-box; min-width: 40px; height: 34px; padding: 0 12px;
-  border: 2px solid rgb(184 218 231 / 55%); border-radius: 9px;
-  background: rgb(7 35 58 / 62%); color: #fff;
-  font-size: calc(18 * var(--px)); font-weight: 600; line-height: 1;
+#game .pairs-card.is-up .pairs-turn { transform: rotateY(180deg); }
+#game .pairs-turn > * { position: absolute; inset: 0; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+#game .pairs-turn .minigame-face { transform: rotateY(180deg); transition: box-shadow 200ms ease; }
+#game .pairs-back {
+  display: grid; place-items: center;
+  border: 3px solid #b79be6; border-radius: 12px;
+  background: radial-gradient(circle at 50% 42%, #7a58bd, #4b3488 78%);
+  box-shadow: inset 0 0 0 4px rgb(38 22 82 / 55%);
 }
-/* No key to show where there is no keyboard to press. */
-@media (hover: none) {
-  #game .nback { padding-bottom: 0; }
-  #game .nback-answer::after { display: none; }
+#game .pairs-back svg { width: 46%; fill: rgb(38 22 82 / 40%); stroke: #cdb6f3; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+#game .pairs-card.is-pair .minigame-face { box-shadow: 0 0 0 4px #fffbd5, 0 0 20px 7px rgb(124 216 255 / 62%); }
+#game .pairs-card.is-pair .pairs-turn { animation: pairs-found 460ms ease; }
+#game .pairs-card.is-miss .pairs-turn { animation: pairs-miss 380ms ease; }
+/* The shell of the scene. --open goes from 0 to 1 with the pairs found, and light comes out of it. */
+#game .pairs-shell { grid-area: 2 / 2; place-self: center; position: relative; width: 72%; aspect-ratio: 1.22; }
+#game .pairs-shell::before {
+  content: ''; position: absolute; z-index: 2; inset: 4% -8% -4%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 251 213 / 95%), rgb(124 216 255 / 45%) 55%, transparent);
+  opacity: calc(var(--open, 0) * .85); transition: opacity 500ms ease;
 }
-#game .nback-answer.is-right { animation: nback-right 420ms ease; }
-#game .nback-answer.is-wrong { animation: nback-wrong 420ms ease; }
-#game .nback.is-solved .nback-place { animation: nback-done 800ms ease both; }
-@keyframes nback-come { from { opacity: 0; translate: 34% 0; } }
-@keyframes nback-right { 30% { box-shadow: 0 5px 0 var(--tool-edge), 0 0 0 8px rgb(140 232 160 / 85%); scale: 1.08; } }
-@keyframes nback-wrong { 20% { translate: -6px 0; box-shadow: 0 5px 0 var(--tool-edge), 0 0 0 8px rgb(255 120 110 / 85%); } 50% { translate: 5px 0; } 80% { translate: -3px 0; } }
-@keyframes nback-done { 40% { border-color: #fffbd5; background: rgb(124 216 255 / 30%); } }
+#game .pairs-shell .shell-upper {
+  transform: translateX(calc(var(--open, 0) * -2%)) rotate(calc(var(--open, 0) * -18deg)) scaleY(calc(1 - var(--open, 0) * .14));
+  transition: transform 600ms cubic-bezier(.3, 1.5, .5, 1);
+}
+#game .pairs.is-solved .pairs-shell { animation: pairs-open 1s ease both; }
+@keyframes pairs-deal {
+  from { opacity: 0; scale: .2; translate: calc((2 - var(--column)) * (100% + var(--gap))) calc((2 - var(--row)) * (100% + var(--gap))); }
+}
+@keyframes pairs-found { 45% { scale: 1.1; } }
+@keyframes pairs-miss { 20% { translate: -6px 0; } 45% { translate: 5px 0; } 70% { translate: -3px 0; } }
+@keyframes pairs-open { 45% { scale: 1.22; } }
 
 /* ── Chapter 4: the reef maze, then the ride ───────────────────────────── */
 #game[data-game="maze"] .minigame-backdrop {
@@ -311,9 +318,9 @@
 @media (prefers-reduced-motion: reduce) {
   #game .minigame, #game .minigame.is-shaking .minigame-board, #game .minigame.is-shaking::after, #game .minigame-spark,
   #game .minigame-lights li.is-going, #game .minigame-time.is-low i,
-  #game .pipes.is-solved :is(.pipe-tile, .pipe-end) svg, #game .nback-place .minigame-face, #game .nback-answer, #game .nback.is-solved .nback-place,
+  #game .pipes.is-solved :is(.pipe-tile, .pipe-end) svg, #game .pairs-card, #game .pairs-card .pairs-turn, #game .pairs.is-solved .pairs-shell,
   #game .maze-goal, #game .maze-squidly img, #game .maze.is-found .maze-trail, #game .maze.is-riding .maze-trail { animation: none; }
-  #game .minigame, #game .minigame-field, #game .pipe-tile svg, #game :is(.pipe-tile, .pipe-end) :is(path, circle), #game .nback-place .minigame-face,
-  #game .maze-squidly, #game .maze-walls, #game .flashlight, #game .cave-glow, #game .minigame :is(.minigame-ask button, .nback-answer) { transition: none; }
+  #game .minigame, #game .minigame-field, #game .pipe-tile svg, #game :is(.pipe-tile, .pipe-end) :is(path, circle), #game :is(.pairs-card, .pairs-turn), #game .pairs-shell .shell-upper, #game .pairs-shell::before,
+  #game .maze-squidly, #game .maze-walls, #game .flashlight, #game .cave-glow, #game .minigame-ask button { transition: none; }
   #game .minigame-stage.is-hinting .cave-glow { animation: none; opacity: .45; }
 }

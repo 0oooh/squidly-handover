@@ -103,27 +103,18 @@ export const flowLit = ({ columns, rows, start, tiles }) => {
 // The lock opens when the light leaves through the right side of `end`.
 export const flowOpen = (level, depth = flowLit(level)) => depth[level.end] >= 0 && level.tiles[level.end][1]
 
-// ── The same card twice ─────────────────────────────────────────────────────
-// Cards come one at a time and each says its word. The player answers when a
-// card is the same as the one just before it. `same` of the `cards` are; the
-// time from one card to the next shrinks from the first of `seconds` to the
-// second, and the round is lost on slip number `slips`.
-export const nbackRound = { cards: 14, same: 5, seconds: [2, 1.2], slips: 3 }
+// ── Matching pairs ──────────────────────────────────────────────────────────
+// Cards lie face down, two of each of `pairs` words. Two are turned over at a
+// time: a pair stays open, any others turn back after `look` milliseconds and
+// put out one of the `lights`. The round is lost with the last of them, so
+// guessing seldom wins and remembering nearly always does.
+export const pairsRound = { pairs: 4, lights: 5, look: 1000 }
 
-// The cards of one round, in order: { word, same }. Exactly `same` of them
-// repeat the card before; no other card repeats it by chance.
-export const nbackTrials = ({ cards, same }, words, random = Math.random) => {
-  const repeats = new Set(shuffled(Array.from({ length: cards - 1 }, (_, index) => index + 1), random).slice(0, same))
-  const round = []
-  for (let index = 0; index < cards; index++) {
-    const before = round[index - 1]?.word
-    round.push({ word: repeats.has(index) ? before : pick(words.filter(word => word !== before), random), same: repeats.has(index) })
-  }
-  return round
+// The words of one round, in the order their cards lie.
+export const pairsDeal = ({ pairs }, words, random = Math.random) => {
+  const chosen = shuffled(words, random).slice(0, pairs)
+  return shuffled([...chosen, ...chosen], random)
 }
-
-// How long card number `index` of `count` stays the newest, in seconds.
-export const nbackPace = ([first, last], index, count) => first + (last - first) * index / (count - 1)
 
 // ── Reef maze, then the ride ────────────────────────────────────────────────
 // First a maze to solve against the clock. Then the way that was found turns

@@ -47,7 +47,7 @@ test('a slot is one board column whether empty or filled, so the row never resiz
   }
 })
 
-test('chosen and choice cards share one frame with concentric corners and one remove mark', () => {
+test('chosen and choice cards share one frame with concentric corners, and a chosen card wears no remove mark', () => {
   assert.match(css, /--card-border: 3px/)
   assert.match(css, /--card-radius: 12px/)
   for (const selector of ['\\.message-slot\\.is-filled', '\\.aac-cell']) {
@@ -58,9 +58,9 @@ test('chosen and choice cards share one frame with concentric corners and one re
   assert.match(css, /\.message-slot button\s*\{[^}]*border-radius: calc\(var\(--card-radius\) - var\(--card-border\)\)/)
   // The supplied art's own gold frame is cropped away under both, identically.
   assert.match(css, /\.message-slot \.aac-card-art,\s*#game #aac-grid\.fixed-aac-board \.aac-card-art\s*\{[^}]*transform: scale\(1\.055\)/)
-  // Every chosen card shows the mark, whatever its artwork; the card itself is the target.
-  assert.match(css, /#game \.message-slot \.remove-hint\s*\{[^}]*display: grid;[^}]*pointer-events: none/)
-  assert.match(main, /\$\{cardMarkup\(card\)\}<span class="remove-hint">×<\/span><\/button>/)
+  // Pressing a chosen card again takes it out, so nothing is drawn over its picture to say so.
+  assert.match(main, /Drag to move, or select to remove\.">\$\{cardMarkup\(card\)\}<\/button>/)
+  assert.doesNotMatch(main + css, /remove-hint/)
 })
 
 test('the slots sit on the board centre line with two buttons either side', async () => {

@@ -57,10 +57,19 @@ const setup = ({ blocked = false, delayed = false, suspended = false, vorbis = t
     plays: () => plays, pauses: () => pauses, suspends: () => suspends }
 }
 
-test('audio preferences sanitize old/malformed data without disabling TTS by accident', () => {
-  assert.deepEqual(audioSettings(null), { speech: true, music: 0.22, effects: 0.5 })
-  assert.deepEqual(audioSettings({ speech: false, music: -1, effects: 2 }), { speech: false, music: 0, effects: 1 })
-  assert.deepEqual(audioSettings({ speech: 'false', music: NaN, effects: 'loud' }), audioSettings(null))
+test('volumes go in steps of 10%; old or malformed data is made to fit, and an old speech switch is forgotten', () => {
+  assert.deepEqual(audioSettings(null), { music: 0.2, effects: 0.5 })
+  assert.deepEqual(audioSettings({ speech: false, music: -1, effects: 2 }), { music: 0, effects: 1 })
+  assert.deepEqual(audioSettings({ music: NaN, effects: 'loud' }), audioSettings(null))
+  // A slider used to leave any percentage behind.
+  assert.deepEqual(audioSettings({ music: 0.22, effects: 0.57 }), { music: 0.2, effects: 0.6 })
+  // Ten steps up from silence reach full volume through round numbers only.
+  let music = 0
+  const heard = []
+  for (let step = 0; step < 11; step++) heard.push(music = audioSettings({ music: music + 0.1 }).music)
+  assert.deepEqual(heard, [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1])
+  for (let step = 0; step < 11; step++) music = audioSettings({ music: music - 0.1 }).music
+  assert.equal(music, 0)
 })
 test('music, including the AAC fallback, and effects stay under 6 MiB', async () => {
   const files = [...Object.values(soundFiles), ...Object.values(musicTracks).flatMap(({ file, fallback }) => fallback ? [file, fallback] : [file])]
@@ -102,7 +111,7 @@ test('music attempts autoplay explicitly; volumes persist and TTS ducks a separa
   await loaded()
   assert.equal(plays(), 1)
   audio.duck(true)
-  assert.equal(gains[1].at(-1), 0.22 * 0.18)
+  assert.equal(gains[1].at(-1), 0.2 * 0.18)
   audio.set('music', 0.4)
   assert.equal(gains[1].at(-1), 0.4 * 0.18)
   audio.duck(false)

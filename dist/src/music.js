@@ -8,4 +8,4 @@ export const musicTracks = {
 
 // The flashlight search stays in the underwater scene.
 export const musicForChallenge = challenge =>
-  ['pipes', 'nback', 'maze'].includes(challenge?.game) ? 'arcade' : 'game'
+  ['pipes', 'pairs', 'maze'].includes(challenge?.game) ? 'arcade' : 'game'

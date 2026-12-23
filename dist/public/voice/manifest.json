@@ -2363,102 +2363,78 @@
         ]
       ]
     },
-    "the shell is showing pictures and saying their words. maybe it will open if we spot the same one twice in a row!": {
-      "src": "./public/voice/7f9b1cd3a79bdda4.mp3",
+    "cards are floating out of the shell! maybe it will open if we match all the pairs.": {
+      "src": "./public/voice/ef39363476dd1872.mp3",
       "speaker": "squidly",
-      "duration": 6940,
+      "duration": 4535,
       "words": [
         [
           0,
-          4
+          25
         ],
         [
-          4,
-          129
+          6,
+          338
         ],
         [
           10,
-          454
+          475
         ],
         [
-          13,
-          629
+          19,
+          838
         ],
         [
-          21,
-          1029
+          23,
+          963
+        ],
+        [
+          26,
+          1038
         ],
         [
           30,
-          1879
+          1138
         ],
         [
-          34,
-          2079
+          37,
+          1938
         ],
         [
-          41,
-          2454
+          43,
+          2238
         ],
         [
-          47,
-          2629
+          46,
+          2313
         ],
         [
-          54,
-          3629
+          51,
+          2475
         ],
         [
-          60,
-          3941
+          56,
+          2875
         ],
         [
-          63,
-          4016
+          59,
+          3013
+        ],
+        [
+          62,
+          3150
         ],
         [
           68,
-          4179
+          3500
         ],
         [
-          73,
-          4579
+          72,
+          3688
         ],
         [
           76,
-          4691
-        ],
-        [
-          79,
-          4841
-        ],
-        [
-          84,
-          5166
-        ],
-        [
-          88,
-          5291
-        ],
-        [
-          93,
-          5591
-        ],
-        [
-          97,
-          5779
-        ],
-        [
-          103,
-          6204
-        ],
-        [
-          106,
-          6291
-        ],
-        [
-          108,
-          6379
+          3775
         ]
       ]
     },
@@ -5311,94 +5287,82 @@
         ]
       ]
     },
-    "is it the same as the last card? press same when the shell shows the same card twice in a row.": {
-      "src": "./public/voice/dafafb1e873d0b23.mp3",
+    "match the pairs! turn over two cards at a time. every pair opens the shell a little more.": {
+      "src": "./public/voice/32e9ae424d342068.mp3",
       "speaker": "narrator",
-      "duration": 5458,
+      "duration": 5657,
       "words": [
         [
           0,
-          0
-        ],
-        [
-          3,
-          128
+          64
         ],
         [
           6,
-          203
+          390
         ],
         [
           10,
-          328
+          490
         ],
         [
-          15,
-          628
-        ],
-        [
-          18,
-          753
+          17,
+          1377
         ],
         [
           22,
-          840
+          1627
         ],
         [
           27,
-          1190
+          1852
         ],
         [
-          33,
-          2003
+          31,
+          2064
         ],
         [
-          39,
-          2290
+          37,
+          2377
         ],
         [
-          44,
-          2528
+          40,
+          2452
         ],
         [
-          49,
-          2653
+          42,
+          2514
         ],
         [
-          53,
-          2753
+          48,
+          3402
+        ],
+        [
+          54,
+          3740
         ],
         [
           59,
-          3078
+          4077
         ],
         [
           65,
-          3390
+          4452
         ],
         [
           69,
-          3528
+          4577
         ],
         [
-          74,
-          3865
+          75,
+          4840
         ],
         [
-          79,
-          4265
+          77,
+          4902
         ],
         [
-          85,
-          4765
-        ],
-        [
-          88,
-          4853
-        ],
-        [
-          90,
-          4915
+          84,
+          5090
         ]
       ]
     },
@@ -8132,98 +8096,70 @@
         ]
       ]
     },
-    "put the journey in order. choose five memories from shelter to home. crab means the first meeting; gate means the final gate.": {
-      "src": "./public/voice/73960c21c8475989.mp3",
+    "put the journey in order. choose five memories in order, from the cave to home.": {
+      "src": "./public/voice/00dce6f109d3829e.mp3",
       "speaker": "narrator",
-      "duration": 8271,
+      "duration": 4818,
       "words": [
         [
           0,
-          7
+          3
         ],
         [
           4,
-          157
+          141
         ],
         [
           8,
-          270
+          241
         ],
         [
           16,
-          657
+          628
         ],
         [
           19,
-          782
+          753
         ],
         [
           26,
-          1557
+          1628
         ],
         [
           33,
-          1945
+          2016
         ],
         [
           38,
-          2307
+          2403
         ],
         [
           47,
-          2782
+          2866
         ],
         [
-          52,
-          3007
+          50,
+          2953
         ],
         [
-          60,
-          3457
+          57,
+          3478
         ],
         [
-          63,
-          3582
+          62,
+          3616
         ],
         [
-          69,
-          4607
+          66,
+          3703
+        ],
+        [
+          71,
+          4078
         ],
         [
           74,
-          5007
-        ],
-        [
-          80,
-          5295
-        ],
-        [
-          84,
-          5395
-        ],
-        [
-          90,
-          5732
-        ],
-        [
-          99,
-          6420
-        ],
-        [
-          104,
-          6820
-        ],
-        [
-          110,
-          7132
-        ],
-        [
-          114,
-          7270
-        ],
-        [
-          120,
-          7657
+          4203
         ]
       ]
     },
@@ -8258,86 +8194,46 @@
         ]
       ]
     },
-    "look at two neighbouring cards. which memory came earlier? remember: the first meeting with crab and the final gate.": {
-      "src": "./public/voice/a6ddf0a7bc029134.mp3",
+    "look at two neighbouring cards. which memory came earlier?": {
+      "src": "./public/voice/e5411985d58e8ff2.mp3",
       "speaker": "squidly",
-      "duration": 7283,
+      "duration": 3417,
       "words": [
         [
           0,
-          39
+          36
         ],
         [
           5,
-          189
+          186
         ],
         [
           8,
-          364
+          323
         ],
         [
           12,
-          614
+          536
         ],
         [
           25,
-          1064
+          986
         ],
         [
           32,
-          1964
+          1761
         ],
         [
           38,
-          2202
+          1986
         ],
         [
           45,
-          2614
+          2411
         ],
         [
           50,
-          2864
-        ],
-        [
-          59,
-          3702
-        ],
-        [
-          69,
-          4614
-        ],
-        [
-          73,
-          4752
-        ],
-        [
-          79,
-          5114
-        ],
-        [
-          87,
-          5402
-        ],
-        [
-          92,
-          5577
-        ],
-        [
-          97,
-          6064
-        ],
-        [
-          101,
-          6177
-        ],
-        [
-          105,
-          6277
-        ],
-        [
-          111,
-          6664
+          2686
         ]
       ]
     },
@@ -8475,30 +8371,1082 @@
         ]
       ]
     },
-    "cave crab compass gate home": {
-      "src": "./public/voice/e1ec58d0e8d4ddfb.mp3",
-      "speaker": "narrator",
-      "duration": 1793,
+    "the current came before the cave. start with the cave.": {
+      "src": "./public/voice/79b5652b9655892a.mp3",
+      "speaker": "squidly",
+      "duration": 3104,
       "words": [
         [
           0,
-          26
+          36
         ],
         [
-          5,
-          301
+          4,
+          136
         ],
         [
-          10,
-          601
+          12,
+          486
+        ],
+        [
+          17,
+          723
+        ],
+        [
+          24,
+          1023
+        ],
+        [
+          28,
+          1111
+        ],
+        [
+          34,
+          1898
+        ],
+        [
+          40,
+          2198
+        ],
+        [
+          45,
+          2298
+        ],
+        [
+          49,
+          2386
+        ]
+      ]
+    },
+    "we said no to the anchor. what did we find inside the shell?": {
+      "src": "./public/voice/515cea7af4fdef8a.mp3",
+      "speaker": "squidly",
+      "duration": 3584,
+      "words": [
+        [
+          0,
+          19
+        ],
+        [
+          3,
+          194
+        ],
+        [
+          8,
+          469
+        ],
+        [
+          11,
+          769
+        ],
+        [
+          14,
+          856
         ],
         [
           18,
-          926
+          994
+        ],
+        [
+          26,
+          1794
+        ],
+        [
+          31,
+          1931
+        ],
+        [
+          35,
+          2056
+        ],
+        [
+          38,
+          2181
+        ],
+        [
+          43,
+          2506
+        ],
+        [
+          50,
+          2906
+        ],
+        [
+          54,
+          3006
+        ]
+      ]
+    },
+    "first, we went into the cave.": {
+      "src": "./public/voice/b6ff9576b30e86e7.mp3",
+      "speaker": "narrator",
+      "duration": 1878,
+      "words": [
+        [
+          0,
+          76
+        ],
+        [
+          7,
+          601
+        ],
+        [
+          10,
+          751
+        ],
+        [
+          15,
+          913
+        ],
+        [
+          20,
+          1088
+        ],
+        [
+          24,
+          1176
+        ]
+      ]
+    },
+    "first, we opened the gate.": {
+      "src": "./public/voice/2373260988a7d32f.mp3",
+      "speaker": "narrator",
+      "duration": 1715,
+      "words": [
+        [
+          0,
+          77
+        ],
+        [
+          7,
+          552
+        ],
+        [
+          10,
+          702
+        ],
+        [
+          17,
+          989
+        ],
+        [
+          21,
+          1077
+        ]
+      ]
+    },
+    "first, we came home.": {
+      "src": "./public/voice/928559101d61c91a.mp3",
+      "speaker": "narrator",
+      "duration": 1469,
+      "words": [
+        [
+          0,
+          52
+        ],
+        [
+          7,
+          402
+        ],
+        [
+          10,
+          552
+        ],
+        [
+          15,
+          827
+        ]
+      ]
+    },
+    "first, the current swept us away.": {
+      "src": "./public/voice/d68aafe4e040c850.mp3",
+      "speaker": "narrator",
+      "duration": 2135,
+      "words": [
+        [
+          0,
+          48
+        ],
+        [
+          7,
+          573
+        ],
+        [
+          11,
+          673
+        ],
+        [
+          19,
+          1023
+        ],
+        [
+          25,
+          1310
+        ],
+        [
+          28,
+          1473
+        ]
+      ]
+    },
+    "first, we found the compass.": {
+      "src": "./public/voice/48550198d5415b96.mp3",
+      "speaker": "narrator",
+      "duration": 1722,
+      "words": [
+        [
+          0,
+          19
+        ],
+        [
+          7,
+          444
+        ],
+        [
+          10,
+          594
+        ],
+        [
+          16,
+          831
+        ],
+        [
+          20,
+          919
+        ]
+      ]
+    },
+    "first, we took the anchor.": {
+      "src": "./public/voice/3e48ae87ca0ebcf1.mp3",
+      "speaker": "narrator",
+      "duration": 1628,
+      "words": [
+        [
+          0,
+          48
+        ],
+        [
+          7,
+          473
+        ],
+        [
+          10,
+          623
+        ],
+        [
+          15,
+          810
+        ],
+        [
+          19,
+          948
+        ]
+      ]
+    },
+    "first, we met crab.": {
+      "src": "./public/voice/45ec228bd6600a16.mp3",
+      "speaker": "narrator",
+      "duration": 1464,
+      "words": [
+        [
+          0,
+          85
+        ],
+        [
+          7,
+          435
+        ],
+        [
+          10,
+          585
+        ],
+        [
+          14,
+          785
+        ]
+      ]
+    },
+    "next, we went into the cave.": {
+      "src": "./public/voice/b08feef24df94990.mp3",
+      "speaker": "narrator",
+      "duration": 1808,
+      "words": [
+        [
+          0,
+          77
+        ],
+        [
+          6,
+          502
+        ],
+        [
+          9,
+          652
+        ],
+        [
+          14,
+          815
+        ],
+        [
+          19,
+          990
         ],
         [
           23,
-          1176
+          1077
+        ]
+      ]
+    },
+    "next, we opened the gate.": {
+      "src": "./public/voice/6ac5a04dd6e184b7.mp3",
+      "speaker": "narrator",
+      "duration": 1631,
+      "words": [
+        [
+          0,
+          76
+        ],
+        [
+          6,
+          451
+        ],
+        [
+          9,
+          601
+        ],
+        [
+          16,
+          889
+        ],
+        [
+          20,
+          976
+        ]
+      ]
+    },
+    "next, we came home.": {
+      "src": "./public/voice/733e93910caa1fdf.mp3",
+      "speaker": "narrator",
+      "duration": 1444,
+      "words": [
+        [
+          0,
+          77
+        ],
+        [
+          6,
+          389
+        ],
+        [
+          9,
+          527
+        ],
+        [
+          14,
+          802
+        ]
+      ]
+    },
+    "next, the current swept us away.": {
+      "src": "./public/voice/01f31e8286eca9d6.mp3",
+      "speaker": "narrator",
+      "duration": 2102,
+      "words": [
+        [
+          0,
+          77
+        ],
+        [
+          6,
+          565
+        ],
+        [
+          10,
+          652
+        ],
+        [
+          18,
+          1002
+        ],
+        [
+          24,
+          1290
+        ],
+        [
+          27,
+          1452
+        ]
+      ]
+    },
+    "next, we found the compass.": {
+      "src": "./public/voice/bd69377bf39fe1b4.mp3",
+      "speaker": "narrator",
+      "duration": 1706,
+      "words": [
+        [
+          0,
+          75
+        ],
+        [
+          6,
+          438
+        ],
+        [
+          9,
+          575
+        ],
+        [
+          15,
+          813
+        ],
+        [
+          19,
+          900
+        ]
+      ]
+    },
+    "next, we took the anchor.": {
+      "src": "./public/voice/4277271a95c2c1c3.mp3",
+      "speaker": "narrator",
+      "duration": 1599,
+      "words": [
+        [
+          0,
+          77
+        ],
+        [
+          6,
+          439
+        ],
+        [
+          9,
+          577
+        ],
+        [
+          14,
+          764
+        ],
+        [
+          18,
+          902
+        ]
+      ]
+    },
+    "next, we met crab.": {
+      "src": "./public/voice/f9685927b4fae6a0.mp3",
+      "speaker": "narrator",
+      "duration": 1418,
+      "words": [
+        [
+          0,
+          77
+        ],
+        [
+          6,
+          415
+        ],
+        [
+          9,
+          552
+        ],
+        [
+          13,
+          752
+        ]
+      ]
+    },
+    "then, we went into the cave.": {
+      "src": "./public/voice/28714af8f1d8ba31.mp3",
+      "speaker": "narrator",
+      "duration": 1788,
+      "words": [
+        [
+          0,
+          54
+        ],
+        [
+          6,
+          504
+        ],
+        [
+          9,
+          654
+        ],
+        [
+          14,
+          816
+        ],
+        [
+          19,
+          991
+        ],
+        [
+          23,
+          1079
+        ]
+      ]
+    },
+    "then, we opened the gate.": {
+      "src": "./public/voice/725d7c6b14a7484d.mp3",
+      "speaker": "narrator",
+      "duration": 1666,
+      "words": [
+        [
+          0,
+          52
+        ],
+        [
+          6,
+          452
+        ],
+        [
+          9,
+          602
+        ],
+        [
+          16,
+          915
+        ],
+        [
+          20,
+          1002
+        ]
+      ]
+    },
+    "then, we came home.": {
+      "src": "./public/voice/b176bb8cacd1aa12.mp3",
+      "speaker": "narrator",
+      "duration": 1347,
+      "words": [
+        [
+          0,
+          43
+        ],
+        [
+          6,
+          280
+        ],
+        [
+          9,
+          418
+        ],
+        [
+          14,
+          693
+        ]
+      ]
+    },
+    "then, the current swept us away.": {
+      "src": "./public/voice/cef0894ada47e45d.mp3",
+      "speaker": "narrator",
+      "duration": 2003,
+      "words": [
+        [
+          0,
+          53
+        ],
+        [
+          6,
+          466
+        ],
+        [
+          10,
+          553
+        ],
+        [
+          18,
+          903
+        ],
+        [
+          24,
+          1191
+        ],
+        [
+          27,
+          1353
+        ]
+      ]
+    },
+    "then, we found the compass.": {
+      "src": "./public/voice/ecff9af63896275b.mp3",
+      "speaker": "narrator",
+      "duration": 1783,
+      "words": [
+        [
+          0,
+          52
+        ],
+        [
+          6,
+          452
+        ],
+        [
+          9,
+          614
+        ],
+        [
+          15,
+          889
+        ],
+        [
+          19,
+          977
+        ]
+      ]
+    },
+    "then, we took the anchor.": {
+      "src": "./public/voice/3d2bdf04ff31f9a4.mp3",
+      "speaker": "narrator",
+      "duration": 1615,
+      "words": [
+        [
+          0,
+          52
+        ],
+        [
+          6,
+          427
+        ],
+        [
+          9,
+          577
+        ],
+        [
+          14,
+          789
+        ],
+        [
+          18,
+          927
+        ]
+      ]
+    },
+    "then, we met crab.": {
+      "src": "./public/voice/6a3679495461c3ad.mp3",
+      "speaker": "narrator",
+      "duration": 1343,
+      "words": [
+        [
+          0,
+          52
+        ],
+        [
+          6,
+          327
+        ],
+        [
+          9,
+          477
+        ],
+        [
+          13,
+          677
+        ]
+      ]
+    },
+    "after that, we went into the cave.": {
+      "src": "./public/voice/7b10e9c9ac3c66b8.mp3",
+      "speaker": "narrator",
+      "duration": 2066,
+      "words": [
+        [
+          0,
+          34
+        ],
+        [
+          6,
+          309
+        ],
+        [
+          12,
+          759
+        ],
+        [
+          15,
+          909
+        ],
+        [
+          20,
+          1072
+        ],
+        [
+          25,
+          1247
+        ],
+        [
+          29,
+          1334
+        ]
+      ]
+    },
+    "after that, we opened the gate.": {
+      "src": "./public/voice/6b5854506761d30b.mp3",
+      "speaker": "narrator",
+      "duration": 1926,
+      "words": [
+        [
+          0,
+          37
+        ],
+        [
+          6,
+          312
+        ],
+        [
+          12,
+          712
+        ],
+        [
+          15,
+          862
+        ],
+        [
+          22,
+          1175
+        ],
+        [
+          26,
+          1262
+        ]
+      ]
+    },
+    "after that, we came home.": {
+      "src": "./public/voice/7b134c30a7aabf84.mp3",
+      "speaker": "narrator",
+      "duration": 1596,
+      "words": [
+        [
+          0,
+          34
+        ],
+        [
+          6,
+          309
+        ],
+        [
+          12,
+          596
+        ],
+        [
+          15,
+          709
+        ],
+        [
+          20,
+          984
+        ]
+      ]
+    },
+    "after that, the current swept us away.": {
+      "src": "./public/voice/7fdf8a513a92a718.mp3",
+      "speaker": "narrator",
+      "duration": 2223,
+      "words": [
+        [
+          0,
+          34
+        ],
+        [
+          6,
+          309
+        ],
+        [
+          12,
+          697
+        ],
+        [
+          16,
+          784
+        ],
+        [
+          24,
+          1134
+        ],
+        [
+          30,
+          1422
+        ],
+        [
+          33,
+          1584
+        ]
+      ]
+    },
+    "after that, we found the compass.": {
+      "src": "./public/voice/faffd88de95c312a.mp3",
+      "speaker": "narrator",
+      "duration": 2042,
+      "words": [
+        [
+          0,
+          34
+        ],
+        [
+          6,
+          309
+        ],
+        [
+          12,
+          696
+        ],
+        [
+          15,
+          846
+        ],
+        [
+          21,
+          1146
+        ],
+        [
+          25,
+          1234
+        ]
+      ]
+    },
+    "after that, we took the anchor.": {
+      "src": "./public/voice/3fd60671032842c5.mp3",
+      "speaker": "narrator",
+      "duration": 1860,
+      "words": [
+        [
+          0,
+          38
+        ],
+        [
+          6,
+          313
+        ],
+        [
+          12,
+          713
+        ],
+        [
+          15,
+          863
+        ],
+        [
+          20,
+          1050
+        ],
+        [
+          24,
+          1188
+        ]
+      ]
+    },
+    "after that, we met crab.": {
+      "src": "./public/voice/f435ebd6ea352789.mp3",
+      "speaker": "narrator",
+      "duration": 1629,
+      "words": [
+        [
+          0,
+          38
+        ],
+        [
+          6,
+          313
+        ],
+        [
+          12,
+          626
+        ],
+        [
+          15,
+          763
+        ],
+        [
+          19,
+          963
+        ]
+      ]
+    },
+    "finally, we went into the cave.": {
+      "src": "./public/voice/aef89e44c23005ec.mp3",
+      "speaker": "narrator",
+      "duration": 2010,
+      "words": [
+        [
+          0,
+          79
+        ],
+        [
+          9,
+          704
+        ],
+        [
+          12,
+          854
+        ],
+        [
+          17,
+          1016
+        ],
+        [
+          22,
+          1191
+        ],
+        [
+          26,
+          1279
+        ]
+      ]
+    },
+    "finally, we opened the gate.": {
+      "src": "./public/voice/7e79bc7d649a5a92.mp3",
+      "speaker": "narrator",
+      "duration": 1865,
+      "words": [
+        [
+          0,
+          76
+        ],
+        [
+          9,
+          651
+        ],
+        [
+          12,
+          801
+        ],
+        [
+          19,
+          1114
+        ],
+        [
+          23,
+          1201
+        ]
+      ]
+    },
+    "finally, we came home.": {
+      "src": "./public/voice/81fdac1bd1527db6.mp3",
+      "speaker": "narrator",
+      "duration": 1596,
+      "words": [
+        [
+          0,
+          56
+        ],
+        [
+          9,
+          556
+        ],
+        [
+          12,
+          706
+        ],
+        [
+          17,
+          981
+        ]
+      ]
+    },
+    "finally, the current swept us away.": {
+      "src": "./public/voice/411974273462f61c.mp3",
+      "speaker": "narrator",
+      "duration": 2184,
+      "words": [
+        [
+          0,
+          41
+        ],
+        [
+          9,
+          641
+        ],
+        [
+          13,
+          741
+        ],
+        [
+          21,
+          1091
+        ],
+        [
+          27,
+          1379
+        ],
+        [
+          30,
+          1541
+        ]
+      ]
+    },
+    "finally, we found the compass.": {
+      "src": "./public/voice/2375cc4b73bda224.mp3",
+      "speaker": "narrator",
+      "duration": 1903,
+      "words": [
+        [
+          0,
+          48
+        ],
+        [
+          9,
+          623
+        ],
+        [
+          12,
+          773
+        ],
+        [
+          18,
+          1010
+        ],
+        [
+          22,
+          1098
+        ]
+      ]
+    },
+    "finally, we took the anchor.": {
+      "src": "./public/voice/8a5073637cf512d8.mp3",
+      "speaker": "narrator",
+      "duration": 1792,
+      "words": [
+        [
+          0,
+          79
+        ],
+        [
+          9,
+          654
+        ],
+        [
+          12,
+          804
+        ],
+        [
+          17,
+          991
+        ],
+        [
+          21,
+          1129
+        ]
+      ]
+    },
+    "finally, we met crab.": {
+      "src": "./public/voice/f77b9c4409ee0cdc.mp3",
+      "speaker": "narrator",
+      "duration": 1567,
+      "words": [
+        [
+          0,
+          83
+        ],
+        [
+          9,
+          583
+        ],
+        [
+          12,
+          733
+        ],
+        [
+          16,
+          933
         ]
       ]
     },
@@ -11697,10 +12645,10 @@
         ]
       ]
     },
-    "showing": {
-      "src": "./public/voice/7d1a24d482b97411.mp3",
+    "cards": {
+      "src": "./public/voice/ac64875963678017.mp3",
       "speaker": "narrator",
-      "duration": 720,
+      "duration": 740,
       "words": [
         [
           0,
@@ -11708,10 +12656,10 @@
         ]
       ]
     },
-    "saying": {
-      "src": "./public/voice/e198d6a15e2c0a4a.mp3",
+    "floating": {
+      "src": "./public/voice/b7fccfb47299cdfc.mp3",
       "speaker": "narrator",
-      "duration": 743,
+      "duration": 760,
       "words": [
         [
           0,
@@ -11719,10 +12667,10 @@
         ]
       ]
     },
-    "their": {
-      "src": "./public/voice/b8393aeb8153b2be.mp3",
+    "match": {
+      "src": "./public/voice/475f862b1b4e1dfe.mp3",
       "speaker": "narrator",
-      "duration": 603,
+      "duration": 688,
       "words": [
         [
           0,
@@ -11730,54 +12678,10 @@
         ]
       ]
     },
-    "words": {
-      "src": "./public/voice/5cd7dec20eaf3c4e.mp3",
+    "pairs": {
+      "src": "./public/voice/4f0f2e7c85182279.mp3",
       "speaker": "narrator",
-      "duration": 754,
-      "words": [
-        [
-          0,
-          0
-        ]
-      ]
-    },
-    "spot": {
-      "src": "./public/voice/f57f4a8a6d585f77.mp3",
-      "speaker": "narrator",
-      "duration": 724,
-      "words": [
-        [
-          0,
-          0
-        ]
-      ]
-    },
-    "same": {
-      "src": "./public/voice/8fa55a59f66aa0c6.mp3",
-      "speaker": "narrator",
-      "duration": 680,
-      "words": [
-        [
-          0,
-          0
-        ]
-      ]
-    },
-    "twice": {
-      "src": "./public/voice/2fb31b6e78ec43ea.mp3",
-      "speaker": "narrator",
-      "duration": 752,
-      "words": [
-        [
-          0,
-          0
-        ]
-      ]
-    },
-    "row": {
-      "src": "./public/voice/255fa7ed8352284d.mp3",
-      "speaker": "narrator",
-      "duration": 598,
+      "duration": 760,
       "words": [
         [
           0,
@@ -11954,17 +12858,6 @@
       "src": "./public/voice/691418f3cf832209.mp3",
       "speaker": "narrator",
       "duration": 723,
-      "words": [
-        [
-          0,
-          0
-        ]
-      ]
-    },
-    "cards": {
-      "src": "./public/voice/ac64875963678017.mp3",
-      "speaker": "narrator",
-      "duration": 740,
       "words": [
         [
           0,
@@ -12742,10 +13635,10 @@
         ]
       ]
     },
-    "card": {
-      "src": "./public/voice/b5d152c2e0b9f731.mp3",
+    "over": {
+      "src": "./public/voice/4e3009b02e9e58f1.mp3",
       "speaker": "narrator",
-      "duration": 631,
+      "duration": 635,
       "words": [
         [
           0,
@@ -12753,10 +13646,10 @@
         ]
       ]
     },
-    "press": {
-      "src": "./public/voice/7fba1d374ec2e65c.mp3",
+    "two": {
+      "src": "./public/voice/abac6b3d16d0b2b0.mp3",
       "speaker": "narrator",
-      "duration": 686,
+      "duration": 575,
       "words": [
         [
           0,
@@ -12764,10 +13657,10 @@
         ]
       ]
     },
-    "when": {
-      "src": "./public/voice/b1255f121b0e4ddb.mp3",
+    "pair": {
+      "src": "./public/voice/648340826eb54f4d.mp3",
       "speaker": "narrator",
-      "duration": 607,
+      "duration": 634,
       "words": [
         [
           0,
@@ -12775,10 +13668,21 @@
         ]
       ]
     },
-    "shows": {
-      "src": "./public/voice/8cf3c7b5bfa0de09.mp3",
+    "opens": {
+      "src": "./public/voice/6a48de3b6d7d862f.mp3",
       "speaker": "narrator",
-      "duration": 764,
+      "duration": 775,
+      "words": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    "more": {
+      "src": "./public/voice/b30f80da4c95ce86.mp3",
+      "speaker": "narrator",
+      "duration": 594,
       "words": [
         [
           0,
@@ -12962,17 +13866,6 @@
         ]
       ]
     },
-    "match": {
-      "src": "./public/voice/475f862b1b4e1dfe.mp3",
-      "speaker": "narrator",
-      "duration": 688,
-      "words": [
-        [
-          0,
-          0
-        ]
-      ]
-    },
     "both": {
       "src": "./public/voice/6b22ed4b249c4e51.mp3",
       "speaker": "narrator",
@@ -13010,6 +13903,17 @@
       "src": "./public/voice/f486d2eb9418a883.mp3",
       "speaker": "narrator",
       "duration": 704,
+      "words": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    "words": {
+      "src": "./public/voice/5cd7dec20eaf3c4e.mp3",
+      "speaker": "narrator",
+      "duration": 754,
       "words": [
         [
           0,
@@ -13098,17 +14002,6 @@
       "src": "./public/voice/f2ce24bd416d9592.mp3",
       "speaker": "narrator",
       "duration": 756,
-      "words": [
-        [
-          0,
-          0
-        ]
-      ]
-    },
-    "two": {
-      "src": "./public/voice/abac6b3d16d0b2b0.mp3",
-      "speaker": "narrator",
-      "duration": 575,
       "words": [
         [
           0,
@@ -13226,17 +14119,6 @@
         ]
       ]
     },
-    "opens": {
-      "src": "./public/voice/6a48de3b6d7d862f.mp3",
-      "speaker": "narrator",
-      "duration": 775,
-      "words": [
-        [
-          0,
-          0
-        ]
-      ]
-    },
     "warm": {
       "src": "./public/voice/87b017707777fa5f.mp3",
       "speaker": "narrator",
@@ -13285,6 +14167,17 @@
       "src": "./public/voice/f2d0e5e574bffc2d.mp3",
       "speaker": "narrator",
       "duration": 629,
+      "words": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    "press": {
+      "src": "./public/voice/7fba1d374ec2e65c.mp3",
+      "speaker": "narrator",
+      "duration": 686,
       "words": [
         [
           0,
@@ -13501,39 +14394,6 @@
         ]
       ]
     },
-    "means": {
-      "src": "./public/voice/254564fed9711944.mp3",
-      "speaker": "narrator",
-      "duration": 752,
-      "words": [
-        [
-          0,
-          0
-        ]
-      ]
-    },
-    "meeting": {
-      "src": "./public/voice/057d1b13b0527a7c.mp3",
-      "speaker": "narrator",
-      "duration": 680,
-      "words": [
-        [
-          0,
-          0
-        ]
-      ]
-    },
-    "final": {
-      "src": "./public/voice/70c86d429f513751.mp3",
-      "speaker": "narrator",
-      "duration": 702,
-      "words": [
-        [
-          0,
-          0
-        ]
-      ]
-    },
     "travelled": {
       "src": "./public/voice/596f69f5cba13823.mp3",
       "speaker": "narrator",
@@ -13611,6 +14471,39 @@
         ]
       ]
     },
+    "start": {
+      "src": "./public/voice/37ae6342f3e281b7.mp3",
+      "speaker": "narrator",
+      "duration": 685,
+      "words": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    "after": {
+      "src": "./public/voice/03953cc63e0afe34.mp3",
+      "speaker": "narrator",
+      "duration": 660,
+      "words": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    "finally": {
+      "src": "./public/voice/0126b399bea492f3.mp3",
+      "speaker": "narrator",
+      "duration": 715,
+      "words": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
     "end": {
       "src": "./public/voice/df02b4a852f6bf36.mp3",
       "speaker": "narrator",
@@ -13626,17 +14519,6 @@
       "src": "./public/voice/e0d5878dbc3ef8ad.mp3",
       "speaker": "narrator",
       "duration": 825,
-      "words": [
-        [
-          0,
-          0
-        ]
-      ]
-    },
-    "start": {
-      "src": "./public/voice/37ae6342f3e281b7.mp3",
-      "speaker": "narrator",
-      "duration": 685,
       "words": [
         [
           0,

@@ -1,5 +1,5 @@
 import { cards, cardTypes } from './chapter-data.js'
-import { coverPoint, flowLevel, flowLit, flowOpen, insideEllipse, lockRound, makeMaze, mazeRound, mazeStep, nbackPace, nbackRound, nbackTrials, rideRound, routeTurns, turned } from './minigame-logic.js'
+import { coverPoint, flowLevel, flowLit, flowOpen, insideEllipse, lockRound, makeMaze, mazeRound, mazeStep, pairsDeal, pairsRound, rideRound, routeTurns, turned } from './minigame-logic.js'
 
 // The four mini-games. Each has a `round(tools)` that builds one try and
 // returns { stop, key }. key(key, repeat) answers whether the key is one of
@@ -181,90 +181,108 @@ const pipes = {
   },
 }
 
-// ── Chapter 3: the same card twice ──────────────────────────────────────────
-// Cards come one at a time, each saying its word, faster and faster. Same is
-// pressed when a card is the one that came just before it. Missing one, or
-// pressing when the card is new, is a slip.
-const sameIcon = '<svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="12" height="14" rx="2.5"/><path d="M9 7V5.5A2.5 2.5 0 0 1 11.5 3h7A2.5 2.5 0 0 1 21 5.5v9a2.5 2.5 0 0 1-2.5 2.5H15"/><path d="M6.4 14.2l1.9 1.9 3.3-3.6"/></svg>'
+// ── Chapter 3: the cards from the shell ─────────────────────────────────────
+// Eight cards lie face down around the shell, two of each word. Two are turned
+// over at a time, and each says its word: a pair stays open and opens the shell
+// a little further, any others turn back and put out a light.
+const cardBack = '<svg viewBox="0 0 100 84" aria-hidden="true"><path d="M50 77C35 69 14 53 14 37c0-9 7-13 13-10 0-10 9-14 15-9 3-8 13-8 16 0 6-5 15-1 15 9 6-3 13 1 13 10 0 16-21 32-36 40Z"/><path d="M50 75 28 30M50 75 42 21M50 75l8-54M50 75l22-45M39 78h22"/></svg>'
 
-const nback = {
-  round({ field, clock, meter, sfx, say, speak, shake, ask, live, clear, fail, ease, onPress, challenge, face, hasArt, reducedMotion }) {
-    const trials = nbackTrials(nbackRound, challenge.words)
-    // A round lost before is dealt a little slower.
-    const seconds = index => nbackPace(nbackRound.seconds, index, trials.length) * (1 + .2 * ease)
-    const picture = id => `<span class="minigame-face${hasArt(id) ? ' has-card-art' : ''}" style="--type-colour: ${cardTypes[cards[id].type].colour}">${face(id)}</span>`
+const pairs = {
+  round({ field, clock, meter, sfx, say, speak, burst, focus, live, clear, fail, ease, onPress, challenge, face, hasArt, reducedMotion }) {
+    // A round lost before has a light more, and begins with a look at the cards.
+    const dealt = pairsDeal(pairsRound, challenge.words), lights = pairsRound.lights + ease
+    // Three rows of three, with the shell in the middle.
+    const places = dealt.map((_, card) => card < 4 ? card : card + 1).map(cell => ({ column: cell % 3 + 1, row: Math.floor(cell / 3) + 1 }))
     field.innerHTML = `
-      <div class="nback">
-        <div class="nback-place" aria-hidden="true"></div>
-        <button class="nback-answer" type="button" data-key="Space" disabled>${sameIcon}<span>Same</span></button>
+      <div class="pairs" role="group" aria-label="Eight cards around the shell, two of each word">
+        <div class="pairs-shell" aria-hidden="true"><i class="shell-half shell-upper"></i><i class="shell-half shell-lower"></i></div>${dealt.map((id, card) => `
+        <button class="pairs-card" type="button" style="--column: ${places[card].column}; --row: ${places[card].row}; --order: ${card}">
+          <span class="pairs-turn"><span class="pairs-back">${cardBack}</span><span class="minigame-face${hasArt(id) ? ' has-card-art' : ''}" style="--type-colour: ${cardTypes[cards[id].type].colour}">${face(id)}</span></span>
+        </button>`).join('')}
       </div>`
-    const root = field.firstElementChild, place = root.querySelector('.nback-place'), button = root.querySelector('.nback-answer')
-    let index = -1, answered = false, left = nbackRound.slips, streak = 0, over = false
-    meter.lights(left, nbackRound.slips)
-    // The button wears its last answer only: the mark of a slip left on it would hide the next right answer.
-    const mark = name => {
-      button.classList.remove('is-right', 'is-wrong')
-      replay(button, name)
+    const root = field.firstElementChild, shell = root.firstElementChild, buttons = [...root.querySelectorAll('.pairs-card')]
+    const turning = reducedMotion ? 0 : 260
+    // `open` holds the one or two cards still to be matched. While `busy`, no card can be turned over.
+    let open = [], found = 0, left = lights, busy = false, callOff = null
+    const word = card => cards[dealt[card]].label.toLowerCase()
+    const turn = (card, up, note = '') => {
+      buttons[card].classList.toggle('is-up', up)
+      buttons[card].setAttribute('aria-label', `Card ${card + 1}, ${up ? word(card) + note : 'face down'}`)
     }
-    const slip = () => {
-      if (over) return
-      left -= 1
-      streak = 0
-      meter.lights(left, nbackRound.slips)
-      sfx('bump')
-      shake()
-      mark('is-wrong')
-      if (!left) fail('Three slips!')
+    // Two cards that differ turn back by themselves, or as soon as another card is pressed.
+    const turnBack = () => {
+      callOff()
+      for (const card of open) {
+        buttons[card].classList.remove('is-miss')
+        turn(card, false)
+      }
+      open = []
     }
-    const press = () => {
-      if (!live() || over || index < 1 || answered) return
-      answered = true
-      if (!trials[index].same) { slip(); return }
-      streak += 1
-      mark('is-right')
-      sfx('ding', climb(streak - 1))
-    }
-    const next = () => {
-      // A repeat that went unanswered is a slip.
-      if (index >= 1 && trials[index].same && !answered) slip()
-      if (over) return
-      index += 1
-      if (index === trials.length) {
-        over = true
+    const pair = matched => {
+      const count = found += 1
+      open = []
+      busy = found === pairsRound.pairs
+      for (const card of matched) turn(card, true, ', a pair')
+      // The answer shows once the second card has turned over.
+      clock.after(turning, () => {
+        for (const card of matched) {
+          buttons[card].classList.add('is-pair')
+          burst(buttons[card], 50, 50)
+        }
+        sfx('ding', climb(count - 1))
+        shell.style.setProperty('--open', count / pairsRound.pairs)
+      })
+      if (!busy) return
+      clock.after(turning + 450, () => {
         root.classList.add('is-solved')
         sfx('found')
-        clock.after(reducedMotion ? 300 : 900, clear)
-        return
-      }
-      answered = false
-      // The first card is only watched; then the button wakes up.
-      if (index === 1) {
-        button.disabled = false
-        sfx('go')
-      }
-      const { word } = trials[index]
-      place.innerHTML = picture(word)
-      speak(cards[word].label.toLowerCase())
-      say(cards[word].label.toLowerCase())
-      // Every card leaves before the next comes, so the same card twice is seen to come twice.
-      clock.after(seconds(index) * 700, () => place.firstElementChild?.classList.add('is-leaving'))
-      clock.after(seconds(index) * 1000, next)
+      })
+      clock.after(reducedMotion ? 700 : 1700, clear)
     }
-    onPress(button, press)
-    const begin = () => {
-      // The bar shows how much of the round is left.
-      meter.time(trials.reduce((sum, _, card) => sum + seconds(card), .6), () => {}, { calm: true })
-      clock.after(600, next)
+    const miss = missed => {
+      left -= 1
+      busy = !left
+      clock.after(turning, () => {
+        meter.lights(left, lights)
+        sfx('bump')
+        if (open === missed) for (const card of missed) buttons[card].classList.add('is-miss')
+      })
+      callOff = clock.after(turning + pairsRound.look, busy ? () => fail('The last light went out!') : turnBack)
     }
-    // The cards come by themselves, so the first try waits for Start. Try again has already said go.
-    if (ease) begin()
-    else ask('Start', begin)
+    buttons.forEach((button, card) => onPress(button, () => {
+      if (!live() || busy || button.classList.contains('is-up')) return
+      if (open.length === 2) turnBack()
+      open.push(card)
+      turn(card, true)
+      sfx('flip')
+      speak(word(card))
+      say(word(card))
+      if (open.length < 2) return
+      if (dealt[open[0]] === dealt[card]) pair(open)
+      else miss(open)
+    }))
+    const turnAll = up => buttons.forEach((_, card) => turn(card, up))
+    turnAll(Boolean(ease))
+    if (ease) {
+      busy = true
+      clock.after(1200 + 800 * ease, () => {
+        busy = false
+        turnAll(false)
+        sfx('flip')
+      })
+    }
+    meter.lights(left, lights)
+    focus(buttons[0])
     return {
-      stop() { over = true },
-      // Space or Enter.
-      key(key, repeat) {
-        if (key !== ' ' && key !== 'Enter') return false
-        if (!repeat) press()
+      stop() {},
+      // The arrow keys walk from card to card, over the shell; Space or Enter turns the card in focus.
+      key(key) {
+        const step = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[key]
+        if (!step) return false
+        const from = places[buttons.indexOf(root.ownerDocument.activeElement)]
+        const beyond = far => places.findIndex(({ column, row }) => column === from.column + step[0] * far && row === from.row + step[1] * far)
+        if (!from) buttons[0].focus()
+        else buttons[beyond(1) < 0 ? beyond(2) : beyond(1)]?.focus()
         return true
       },
     }
@@ -468,4 +486,4 @@ const maze = {
   },
 }
 
-export const games = { cave, pipes, nback, maze }
+export const games = { cave, pipes, pairs, maze }

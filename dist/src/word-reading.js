@@ -7,7 +7,7 @@ export const wordShift = (word, active) => {
   return Math.sign(word.offsetLeft - active.offsetLeft) * active.offsetWidth * 0.05
 }
 
-export const attachWordReading = (containers, speech, audio) => {
+export const attachWordReading = (containers, speech) => {
   const doc = containers[0].ownerDocument
   const win = doc.defaultView
   const reduce = win.matchMedia('(prefers-reduced-motion: reduce)')
@@ -46,12 +46,6 @@ export const attachWordReading = (containers, speech, audio) => {
     schedule()
   }
   const reset = () => { hovered = focused = null; pressed = false; retarget() }
-  const sync = () => {
-    containers.forEach(container => container.querySelectorAll('.read-word').forEach(button => {
-    button.disabled = !audio.settings.speech || !speech.supported
-    }))
-    retarget()
-  }
   containers.forEach(container => {
     container.addEventListener('click', event => {
       const button = event.target.closest('.read-word')
@@ -84,7 +78,6 @@ export const attachWordReading = (containers, speech, audio) => {
   win.addEventListener('blur', reset)
   win.addEventListener('resize', reset)
   doc.addEventListener('visibilitychange', () => { if (doc.hidden) reset() })
-  audio.subscribe(sync)
   reduce.addEventListener('change', schedule)
   return (container, text) => {
     // Selecting a card re-renders the HUD; preserve the word hit targets/focus.
@@ -98,6 +91,7 @@ export const attachWordReading = (containers, speech, audio) => {
       const button = doc.createElement('button')
       button.type = 'button'
       button.className = 'read-word'
+      button.disabled = !speech.supported
       button.dataset.word = spokenWord(part)
       button.setAttribute('aria-label', spokenWord(part))
       button.title = `Read “${spokenWord(part)}” aloud`
@@ -106,6 +100,6 @@ export const attachWordReading = (containers, speech, audio) => {
     }
     container.replaceChildren(fragment)
     for (const button of springs.keys()) if (!button.isConnected) springs.delete(button)
-    sync()
+    retarget()
   }
 }

@@ -1,6 +1,6 @@
 import { createMascot } from '../mascot/runtime.js'
 import { createDefaultDefinition } from '../mascot/model.js'
-import { appearanceForSkin, readCharacterSkin, createCharacterSkinControl } from './character-skin.js'
+import { appearanceForSkin } from './character-skin.js'
 import { addCard, advanceChallenge, checkMessage, createChapterState, messageIsFull, placeCard, removeCard, presentedChallenge } from './game.js'
 import { cards, cardTypes, challenges, chapters, cutscenes } from './chapter-data.js'
 import { symbolMarkup } from './symbols.js'
@@ -76,7 +76,7 @@ const elements = {
 const reducedMotion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 const definition = createDefaultDefinition()
 definition.appearance.renderMode = 'rigged-2d'
-Object.assign(definition.appearance, appearanceForSkin(readCharacterSkin()))
+Object.assign(definition.appearance, appearanceForSkin('sketch'))
 definition.appearance.stageColor = '#061b30'
 addPokeAnimation(definition)
 
@@ -86,25 +86,24 @@ const mascot = createMascot('#mascot-host', {
   autoplay: false,
   reducedMotion,
 })
-const characterSkin = createCharacterSkinControl(mascot, readCharacterSkin())
 
 const audio = createGameAudio()
 const gameFocus = createGameFocus(elements)
 const speech = createWordSpeech(audio)
 // Recorded lines, when scripts/generate-voice.mjs has made them; otherwise the browser voice.
 const voiceReady = loadVoiceClips().then(manifest => { if (manifest) speech.useClips(manifest); return manifest })
-const renderWords = attachWordReading([elements.challengePrompt, elements.challengeHint, elements.dialogueText], speech, audio)
+const renderWords = attachWordReading([elements.challengePrompt, elements.challengeHint, elements.dialogueText], speech)
 attachSentenceReading([
   { button: document.querySelector('#read-instructions'), containers: [elements.challengePrompt, elements.challengeHint], label: 'Read instructions aloud' },
   { button: document.querySelector('#read-dialogue'), containers: [elements.dialogueText], label: 'Read dialogue aloud' },
-], speech, audio)
+], speech)
 const liquidDialogue = attachLiquidDialogue(elements.dialogue)
 const seaBubbles = attachSeaBubbles(document.querySelector('#sea-bubbles'), audio)
 attachWaterRefraction(elements.game)
 attachCrabRig(document.querySelector('.crab-npc'), elements.mascotHost, elements.game)
 attachGateReveal(elements.game)
 const symbolSet = createSymbolSetChoice()
-export { mascot, audio, speech, characterSkin, symbolSet, voiceReady }
+export { mascot, audio, symbolSet, voiceReady }
 let gameStarted = false
 // After Play, retain a recovery control if the browser still blocks sound.
 const soundStart = document.querySelector('#sound-start')
@@ -159,7 +158,7 @@ const messageTools = attachMessageTools({
     audio.play('card-remove')
     gameFocus.move(elements.grid.querySelector('button:not(:disabled)'))
   },
-  speech, audio,
+  speech,
 })
 
 const jelly = attachJellyDrag(elements.game, elements.mascotHost, () =>
@@ -680,6 +679,7 @@ const makeDraggable = (element, cardId) => {
 const messageHint = attachMessageHint({
   button: document.querySelector('#message-hint'),
   getChallenge: () => challenges[state.challengeIndex],
+  getMessage: () => state.message,
   canEdit: () => !busy && elements.game.dataset.phase === 'play',
   render: () => renderMessage([...elements.messageSlots.querySelectorAll('.is-wrong')].map(slot => Number(slot.dataset.slotIndex))),
 })
@@ -695,9 +695,9 @@ const renderMessage = (wrongIndices = []) => {
     const item = document.createElement('li')
     item.className = 'message-slot'
     item.dataset.slotIndex = index
-    const role = slotRole(challenge.target, index)
+    const role = slotRole(challenge, index)
     item.dataset.role = role
-    item.setAttribute('aria-label', `Message slot ${index + 1}, ${role} word`)
+    item.setAttribute('aria-label', `Message slot ${index + 1}, ${role}${challenge.steps ? '' : ' word'}`)
     item.addEventListener('dragover', event => {
       if (busy || !draggedCardId) return
       event.preventDefault()
@@ -722,7 +722,7 @@ const renderMessage = (wrongIndices = []) => {
       item.classList.toggle('has-story-art', Boolean(card.story))
       item.classList.toggle('has-card-art', Boolean(cardArt(card)))
       item.style.setProperty('--type-colour', cardTypes[card.type].colour)
-      item.innerHTML = `<button type="button" aria-label="${card.label}. Word ${index + 1}.${wrongIndices.includes(index) ? ' Check this word.' : ''} Drag to move, or select to remove.">${cardMarkup(card)}<span class="remove-hint">×</span></button>`
+      item.innerHTML = `<button type="button" aria-label="${card.label}. Word ${index + 1}.${wrongIndices.includes(index) ? ' Check this word.' : ''} Drag to move, or select to remove.">${cardMarkup(card)}</button>`
       const button = item.querySelector('button')
       button.dataset.cardId = card.id
       button.classList.toggle('has-card-art', Boolean(cardArt(card)))

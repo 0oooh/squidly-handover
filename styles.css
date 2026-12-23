@@ -1364,14 +1364,6 @@ button.brand:focus-visible { outline: 3px solid var(--game-gold, #edcb76); outli
   line-height: 1.05;
 }
 
-.remove-hint {
-  position: absolute;
-  top: 7px;
-  right: 9px;
-  color: #846f91;
-  font-size: calc(18 * var(--px));
-}
-
 .empty-role {
   display: grid;
   width: 32px;
@@ -1498,10 +1490,6 @@ button.brand:focus-visible { outline: 3px solid var(--game-gold, #edcb76); outli
   line-height: 1.05;
 }
 
-.drag-ghost .remove-hint {
-  display: none;
-}
-
 /* The official sheet already contains the label, rounded edge and gold border. */
 .aac-card-art {
   display: block;
@@ -1546,10 +1534,6 @@ button.brand:focus-visible { outline: 3px solid var(--game-gold, #edcb76); outli
 .message-slot.has-card-art button {
   min-height: 0;
   height: auto;
-}
-
-.message-slot.has-card-art .remove-hint {
-  display: none;
 }
 
 .message-slot.has-card-art.is-wrong {

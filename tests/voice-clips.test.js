@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile, stat } from 'node:fs/promises'
-import { clipKey, findClip, loadVoiceClips, playClip } from '../src/voice-clips.js'
+import { clipKey, findClip, findClips, loadVoiceClips, playClips } from '../src/voice-clips.js'
 import { createWordSpeech } from '../src/speech.js'
 import { voiceLines } from '../src/voice-lines.js'
 import { challenges, cutscenes } from '../src/chapter-data.js'
@@ -30,7 +30,7 @@ const fakeWindow = () => {
   const tick = ms => { win.players.at(-1).currentTime = ms / 1000; const pending = frames.splice(0); pending.forEach(fn => fn()) }
   return { win, tick }
 }
-const audio = { settings: { speech: true }, duck() {}, subscribe(fn) { fn(this.settings) } }
+const audio = { duck() {} }
 const manifest = { clips: { [clipKey('Squidly goes to the cave.')]: { src: './public/voice/a.mp3', duration: 1600, words: [[0, 0], [8, 420], [13, 700], [16, 820], [20, 950]] } } }
 
 test('every line the game can read aloud is on the recording list, word for word', () => {
@@ -39,7 +39,9 @@ test('every line the game can read aloud is on the recording list, word for word
   for (const beat of Object.values(cutscenes).flat()) assert.ok(has(beat.text), beat.text)
   for (const task of challenges) {
     assert.ok(has(`${task.prompt} ${task.hint}`), `${task.id} instructions`)
-    if (task.target) assert.ok(has(messageText(task.target)), `${task.id} answer`)
+    if (task.target && !task.steps) assert.ok(has(messageText(task.target)), `${task.id} answer`)
+    // A story is recorded by the sentence, so that any order of it is told in the same voice.
+    for (const step of task.steps ?? []) for (const id of task.cardIds) assert.ok(has(`${step}, ${task.tells[id]}.`), `${task.id} ${step} ${id}`)
     if (task.successLine) assert.ok(has(task.successLine), `${task.id} success`)
   }
   for (const word of ['go', 'sound shell', 'look', 'shelter', 'squidly']) assert.ok(has(word), word)
@@ -111,8 +113,39 @@ test('stopping silences the recording; a blocked or missing file falls back to t
   fallback.speak('Squidly goes to the cave.', null, { sentence: true })
   await Promise.resolve(); await Promise.resolve()
   assert.deepEqual(blocked.speechSynthesis.spoken, ['Squidly goes to the cave.'])
-  const lone = playClip(win, { src: 'x.mp3', words: [] }, {})
+  const lone = playClips(win, [{ src: 'x.mp3', words: [] }], {})
   lone.stop()
+})
+
+test('a story without a recording of its own is read from the recordings of its sentences, in one player', () => {
+  const said = { clips: {
+    [clipKey('First, we came home.')]: { src: 'home.mp3', duration: 1500, words: [[0, 0], [7, 500], [10, 700], [15, 900]] },
+    [clipKey('Next, we met Crab.')]: { src: 'crab.mp3', duration: 1400, words: [[0, 0], [6, 400], [9, 600], [13, 800]] },
+  } }
+  const story = 'First, we came home. Next, we met Crab.'
+  assert.deepEqual(findClips(said, story).map(part => [part.src, part.at]), [['home.mp3', 0], ['crab.mp3', 21]])
+  assert.equal(findClips(said, 'First, we came home.').length, 1)
+  assert.equal(findClips(said, `${story} Then, we danced.`), null, 'a sentence without a recording leaves the whole story to the browser voice')
+  assert.equal(findClips(said, 'cave go'), null)
+
+  const { win, tick } = fakeWindow()
+  const speech = createWordSpeech(audio, win), heard = [], button = { classList: { add() {}, remove() {} } }, reading = []
+  speech.useClips(said)
+  speech.subscribe(element => reading.push(element))
+  speech.speak(story, button, { sentence: true, onStart: () => heard.push('start'), onBoundary: index => heard.push(index) })
+  const player = win.players[0]
+  player.fire('playing'); tick(1000)
+  assert.deepEqual(heard, ['start', 0, 7, 10, 15])
+  player.fire('ended')
+  assert.equal(player.src, 'crab.mp3')
+  assert.equal(player.paused, false)
+  assert.equal(reading.at(-1), button, 'still reading')
+  tick(0); tick(900)
+  assert.deepEqual(heard.slice(5), [21, 27, 30, 34], 'word places count from the start of the story')
+  player.fire('ended')
+  assert.equal(reading.at(-1), null)
+  assert.equal(win.players.length, 1)
+  assert.deepEqual(win.speechSynthesis.spoken, [])
 })
 
 test('the generator asks ElevenLabs for audio with timings and turns them into word starts', async () => {

@@ -2,8 +2,7 @@
 import { chapters } from './src/chapter-data.js'
 import { stepSpring, dockRow } from './src/spring.js'
 import { createMenuMotion } from './src/menu-motion.js'
-import { audio, speech, characterSkin, symbolSet, voiceReady } from './src/main.js'
-import { attachBoardDesign } from './src/board-design.js'
+import { audio, symbolSet, voiceReady } from './src/main.js'
 import { symbolSets } from './src/card-art.js'
 import { symbolSetCoverage } from './src/symbol-set.js'
 import { clinicalNotesHTML } from './src/clinical-notes.js'
@@ -25,26 +24,9 @@ menu.innerHTML = `
     <section class="clinician-guide" id="clinician-guide" aria-labelledby="clinician-toggle" hidden>
       <div class="clinician-guide-content"></div>
     </section>
-    <fieldset class="character-skin-settings">
-      <legend>Character appearance</legend>
-      <div class="character-skin-options">
-        <label><input type="radio" name="character-skin" value="classic" /><span>Original</span></label>
-        <label><input type="radio" name="character-skin" value="sketch" /><span>New sketch</span></label>
-        <label><input type="radio" name="character-skin" value="round" /><span>Round arms</span></label>
-        <label><input type="radio" name="character-skin" value="tapered" /><span>Tapered arms</span></label>
-      </div>
-    </fieldset>
-    <fieldset class="character-skin-settings board-design-settings">
-      <legend>AAC board design</legend>
-      <div class="character-skin-options board-design-options">
-        <label><input type="radio" name="board-design" value="glass" /><span class="board-swatch board-swatch-glass" aria-hidden="true"></span><span>Glass</span></label>
-        <label><input type="radio" name="board-design" value="map" /><span class="board-swatch board-swatch-map" aria-hidden="true"></span><span>Map</span></label>
-        <label><input type="radio" name="board-design" value="scroll" /><span class="board-swatch board-swatch-scroll" aria-hidden="true"></span><span>Scroll</span></label>
-      </div>
-    </fieldset>
-    <fieldset class="character-skin-settings symbol-set-settings">
+    <fieldset class="symbol-set-settings">
       <legend>Symbol library</legend>
-      <div class="character-skin-options symbol-set-options">
+      <div class="symbol-set-options">
         ${symbolSets.map(set => {
           const { covered, total } = symbolSetCoverage(set.id)
           const note = !covered ? 'Not added yet' : covered < total ? `${covered} of ${total} cards` : `All ${total} cards`
@@ -53,17 +35,13 @@ menu.innerHTML = `
       </div>
     </fieldset>
     <div class="audio-settings">
-      <button class="game-menu-item" id="speech-toggle" type="button" role="switch" aria-checked="true" aria-labelledby="speech-label" aria-describedby="speech-description">
-        ${icon('<path d="M11 5 6 9H3v6h3l5 4V5Zm4 3a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>')}
-        <span><span id="speech-label">Read words aloud</span><small id="speech-description">Cards, instructions and dialogue</small></span>
-        <span class="setting-switch" aria-hidden="true"></span>
-      </button>
-      <label class="audio-level" for="music-volume"><span>Music</span><output id="music-level" for="music-volume"></output>
-        <input id="music-volume" type="range" min="0" max="100" step="1" />
-      </label>
-      <label class="audio-level" for="effects-volume"><span>Sound effects</span><output id="effects-level" for="effects-volume"></output>
-        <input id="effects-volume" type="range" min="0" max="100" step="1" />
-      </label>
+      ${[['music', 'Music'], ['effects', 'Sound effects']].map(([key, name]) => `
+      <div class="audio-level" role="group" aria-label="${name} volume">
+        <span>${name}</span>
+        <button type="button" data-volume="${key}" data-step="-0.1" aria-label="Turn ${name.toLowerCase()} down">${icon('<path d="M6 12h12"/>')}</button>
+        <output id="${key}-level"></output>
+        <button type="button" data-volume="${key}" data-step="0.1" aria-label="Turn ${name.toLowerCase()} up">${icon('<path d="M6 12h12M12 6v12"/>')}</button>
+      </div>`).join('')}
       <p class="audio-notice" id="audio-notice" role="status" hidden></p>
       <p class="audio-credit">Music: Cleyton Kauffman, isaiah658 &amp; Spring Spring. SFX: Kenney.<br><a href="./public/audio/CREDITS.md" target="_blank" rel="noopener">Audio credits ↗</a></p>
     </div>
@@ -73,11 +51,6 @@ game.append(menu)
 
 const toggle = menu.querySelector('#game-menu-toggle')
 const panel = menu.querySelector('#game-menu-panel')
-for (const input of panel.querySelectorAll('input[name="character-skin"]')) {
-  input.checked = input.value === characterSkin.value
-  input.addEventListener('change', () => { if (input.checked) characterSkin.set(input.value) })
-}
-attachBoardDesign(document.querySelector('.aac-console'), panel)
 // Recorded voices are AI-generated: say so where the other audio is credited.
 voiceReady.then(manifest => {
   if (!manifest) return
@@ -95,22 +68,15 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
 const menuMotion = createMenuMotion(panel, guide, guideContent, reducedMotion)
 // Nested evidence disclosures change the measured guide height after opening.
 guideContent.addEventListener('toggle', () => menuMotion.refresh(), true)
-const speechToggle = menu.querySelector('#speech-toggle')
-speechToggle.disabled = !speech.supported
-if (!speech.supported) menu.querySelector('#speech-description').textContent = 'Speech is unavailable in this browser'
-speechToggle.addEventListener('click', () => audio.set('speech', !audio.settings.speech))
-for (const key of ['music', 'effects']) {
-  menu.querySelector(`#${key}-volume`).addEventListener('input', event => audio.set(key, Number(event.target.value) / 100))
+const volumeButtons = [...menu.querySelectorAll('[data-volume]')]
+for (const button of volumeButtons) {
+  const { volume, step } = button.dataset
+  button.addEventListener('click', () => audio.set(volume, audio.settings[volume] + Number(step)))
 }
 audio.subscribe((settings, error) => {
-  speechToggle.setAttribute('aria-checked', String(settings.speech && speech.supported))
-  for (const key of ['music', 'effects']) {
-    const percent = Math.round(settings[key] * 100)
-    const label = percent ? `${percent}%` : 'Off'
-    menu.querySelector(`#${key}-volume`).value = percent
-    menu.querySelector(`#${key}-volume`).setAttribute('aria-valuetext', label)
-    menu.querySelector(`#${key}-level`).value = label
-  }
+  for (const key of ['music', 'effects']) menu.querySelector(`#${key}-level`).value = settings[key] ? `${Math.round(settings[key] * 100)}%` : 'Off'
+  // At its end a button only says so. Disabling it would drop the focus out of the menu, which closes it.
+  for (const button of volumeButtons) button.setAttribute('aria-disabled', String(settings[button.dataset.volume] === (button.dataset.step > 0 ? 1 : 0)))
   const notice = menu.querySelector('#audio-notice')
   notice.hidden = !error
   notice.textContent = error

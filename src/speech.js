@@ -1,4 +1,4 @@
-import { findClip, playClip } from './voice-clips.js'
+import { findClips, playClips } from './voice-clips.js'
 
 export const spokenWord = text => text.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')
 // A higher-quality voice the system has installed (macOS names them "Premium"
@@ -30,7 +30,6 @@ export const createWordSpeech = (audio, win = window) => {
     emit()
   }
   const cancel = () => { clear(); if (supported) synth.cancel() }
-  audio.subscribe(settings => { if (!settings.speech) cancel() })
   win.document.addEventListener('visibilitychange', () => { if (win.document.hidden) cancel() })
   win.addEventListener('pagehide', cancel)
 
@@ -78,11 +77,11 @@ export const createWordSpeech = (audio, win = window) => {
   }
 
   // A recorded line plays in place of the browser voice and reports the same events.
-  const playRecording = (clip, spokenText, element, hooks) => {
+  const playRecording = (parts, spokenText, element, hooks) => {
     cancel()
     const token = {}
-    begin(token, element, Math.max(8000, (clip.duration ?? 0) + 4000))
-    recording = playClip(win, clip, {
+    begin(token, element, Math.max(8000, parts.reduce((time, part) => time + (part.duration ?? 0) + 2000, 2000)))
+    recording = playClips(win, parts, {
       onStart: () => { if (active === token) hooks.onStart?.() },
       onBoundary: index => { if (active === token) hooks.onBoundary?.(index) },
       onEnd: () => { if (active === token) clear() },
@@ -96,11 +95,11 @@ export const createWordSpeech = (audio, win = window) => {
     useClips(manifest) { clips = manifest },
     subscribe(listener) { listeners.add(listener); listener(activeElement); return () => listeners.delete(listener) },
     speak(text, element = null, { sentence = false, onStart, onBoundary } = {}) {
-      if (!supported || !audio.settings.speech || win.document.hidden) return
+      if (!supported || win.document.hidden) return
       const spokenText = sentence ? text.trim() : spokenWord(text)
       if (!spokenWord(spokenText)) return
-      const clip = win.Audio ? findClip(clips, spokenText) : null
-      if (clip) playRecording(clip, spokenText, element, { onStart, onBoundary })
+      const parts = win.Audio ? findClips(clips, spokenText) : null
+      if (parts) playRecording(parts, spokenText, element, { onStart, onBoundary })
       else speakAloud(spokenText, element, { onStart, onBoundary })
     },
   }

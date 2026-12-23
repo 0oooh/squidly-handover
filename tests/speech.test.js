@@ -4,13 +4,8 @@ import { createWordSpeech, englishVoice, spokenWord } from '../src/speech.js'
 
 const setup = (supported = true) => {
   const utterances = [], ducks = [], handlers = {}, timers = new Map()
-  let nextId = 0, cancels = 0, listener
-  const audio = {
-    settings: { speech: true },
-    duck(value) { ducks.push(value) },
-    subscribe(callback) { listener = callback; callback(this.settings) },
-    toggle(value) { this.settings.speech = value; listener(this.settings) },
-  }
+  let nextId = 0, cancels = 0
+  const audio = { duck(value) { ducks.push(value) } }
   const win = {
     document: { hidden: false, addEventListener(name, callback) { handlers[name] = callback } },
     addEventListener(name, callback) { handlers[name] = callback },
@@ -20,7 +15,7 @@ const setup = (supported = true) => {
     speechSynthesis: { getVoices: () => [], speak(value) { utterances.push(value) }, cancel() { cancels++ } },
   }
   const speech = createWordSpeech(audio, win)
-  return { audio, win, speech, utterances, ducks, handlers, timers, cancels: () => cancels }
+  return { win, speech, utterances, ducks, handlers, timers, cancels: () => cancels }
 }
 
 test('pronounces one word without punctuation, retaining apostrophes and compound words', () => {
@@ -52,18 +47,6 @@ test('rapid taps replace speech; stale completion cannot unduck a newer word', (
   assert.equal(ducks.at(-1), true)
   utterances[1].onend()
   assert.equal(ducks.at(-1), false)
-})
-test('TTS off cancels current speech and prevents both word/card reads', () => {
-  const { speech, audio, utterances, timers, ducks } = setup()
-  speech.speak('sound shell')
-  audio.toggle(false)
-  speech.speak('clear')
-  assert.equal(utterances.length, 1)
-  assert.equal(ducks.at(-1), false)
-  assert.equal(timers.size, 0)
-  audio.toggle(true)
-  speech.speak('go')
-  assert.equal(utterances.length, 2)
 })
 test('hidden page, synthesis errors, missing completion events restore audio', () => {
   const { speech, utterances, win, handlers, timers, ducks } = setup()
@@ -106,7 +89,6 @@ test('captions hear the start and word positions of the current reading only', (
 test('a reading that interrupts speech starts only after the engine lets go of the old one', () => {
   const spoken = [], timers = new Map(), heard = []
   let nextId = 0
-  const audio = { settings: { speech: true }, duck() {}, subscribe(callback) { callback(this.settings) } }
   const win = {
     document: { hidden: false, addEventListener() {} },
     addEventListener() {},
@@ -116,7 +98,7 @@ test('a reading that interrupts speech starts only after the engine lets go of t
     // Talking from the first speak() on: every later reading interrupts one.
     speechSynthesis: { get speaking() { return spoken.length > 0 }, getVoices: () => [], speak(value) { spoken.push(value) }, cancel() {} },
   }
-  const speech = createWordSpeech(audio, win)
+  const speech = createWordSpeech({ duck() {} }, win)
   speech.subscribe(element => heard.push(element))
   const fallback = () => [...timers.values()].filter(timer => timer.delay === 250).at(-1)
   speech.speak('cave')

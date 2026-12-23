@@ -7,7 +7,6 @@ import { games } from './arcade-games.js'
 // skipped instead.
 
 const icons = {
-  play: '<svg class="tool-icon is-solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4a1 1 0 0 1 1.6-.8l10 8a1 1 0 0 1 0 1.6l-10 8A1 1 0 0 1 8 20Z"/></svg>',
   again: '<svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"/></svg>',
   skip: '<svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 8 7-8 7V5Zm14 0v14"/></svg>',
 }
@@ -100,21 +99,20 @@ const open = ({ game, stage, layer, challenge, clock, isPaused, audio, reducedMo
     },
     // The bar, full and waiting for the first move.
     ready() { time.hidden = false; time.style.setProperty('--left', 1) },
-    // The bar runs out. `calm` is for time the player is glad to see pass;
-    // otherwise the last seconds turn red and tick.
-    time(seconds, onEnd, { calm = false } = {}) {
+    // The bar runs out. The last seconds turn red and tick.
+    time(seconds, onEnd) {
       meter.stop()
       let left = seconds
       const draw = () => {
         time.style.setProperty('--left', left / seconds)
-        time.classList.toggle('is-low', !calm && left <= Math.min(10, seconds / 3))
+        time.classList.toggle('is-low', left <= Math.min(10, seconds / 3))
       }
       time.hidden = false
       draw()
       stopTime = clock.every(elapsed => {
         const before = Math.ceil(left)
         left = Math.max(0, left - elapsed)
-        if (!calm && left > 0 && left <= 5 && Math.ceil(left) < before) sfx('tick')
+        if (left > 0 && left <= 5 && Math.ceil(left) < before) sfx('tick')
         draw()
         if (!left) { meter.stop(); onEnd() }
       })
@@ -130,7 +128,7 @@ const open = ({ game, stage, layer, challenge, clock, isPaused, audio, reducedMo
     pending = run
     askBox.hidden = false
     askBox.firstElementChild.textContent = note
-    askButton.innerHTML = `${label === 'Start' ? icons.play : icons.again}<span>${label}</span>`
+    askButton.innerHTML = `${icons.again}<span>${label}</span>`
     skipButton.hidden = !skip
     focus(askButton)
   }
@@ -156,7 +154,7 @@ const open = ({ game, stage, layer, challenge, clock, isPaused, audio, reducedMo
     // from the map) is let go, so that the game's keys reach the game.
     if (!host.contains(doc.activeElement)) doc.activeElement?.blur()
     round = spec.round({
-      game, stage, field, clock, meter, sfx, say, shake, burst, onPress, ask, clear, fail, bank, focus, reducedMotion,
+      game, stage, field, clock, meter, sfx, say, shake, burst, onPress, clear, fail, bank, focus, reducedMotion,
       live: () => state === 'playing' && !isPaused(),
       // A round lost before is played a little gentler: 0, 1 or 2.
       ease: Math.min(fails, 2), challenge, ...tools,

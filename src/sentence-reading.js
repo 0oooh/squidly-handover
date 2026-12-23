@@ -15,17 +15,16 @@ export const spokenWords = containers => {
   })
 }
 
-export const attachSentenceReading = (bindings, speech, audio, pulse = createWordPulse({
+export const attachSentenceReading = (bindings, speech, pulse = createWordPulse({
   reducedMotion: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
 })) => {
   let speakingElement = null
   const sync = () => {
     for (const { button, label } of bindings) {
-      button.disabled = !speech.supported || !audio.settings.speech
+      button.disabled = !speech.supported
       const action = speakingElement === button ? 'Stop reading' : label
       button.setAttribute('aria-label', action)
-      button.title = !speech.supported ? 'Speech is unavailable in this browser' :
-        !audio.settings.speech ? 'Turn on Read words aloud in the game menu' : action
+      button.title = speech.supported ? action : 'Speech is unavailable in this browser'
     }
   }
   for (const { button, containers } of bindings) {
@@ -43,5 +42,4 @@ export const attachSentenceReading = (bindings, speech, audio, pulse = createWor
     speakingElement = element
     sync()
   })
-  audio.subscribe(sync)
 }
