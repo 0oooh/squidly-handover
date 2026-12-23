@@ -34,6 +34,8 @@ const lessons = {
   'story-help': ['Helping a friend', 'ask'], 'story-ending': ['Tell the ending', 'home'],
 }
 const nodeIcon = key => `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[key] ?? icons.story}</svg>`
+// The circle and its check are one drawing, so that no text size or font moves the check off the circle.
+const doneBadge = '<svg class="journey-done" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12"/><path d="M6.9 12.3 10.4 15.8 17.1 8.4"/></svg>'
 
 export const renderJourneyPath = (root, snapshot, { layout, onSelect, getCharacterImage = () => '' }) => {
   const doc = root.ownerDocument
@@ -94,7 +96,7 @@ export const renderJourneyPath = (root, snapshot, { layout, onSelect, getCharact
       const button = doc.createElement('button')
       button.type = 'button'
       button.className = 'journey-node'
-      button.innerHTML = nodeIcon(icon)
+      button.innerHTML = nodeIcon(icon) + (step.status === 'complete' ? doneBadge : '')
       button.setAttribute('aria-label', `${title}. ${step.status === 'complete' ? 'Completed' : step.status === 'current' ? 'Current step' : 'Upcoming step'}.`)
       if (step.status === 'current') button.setAttribute('aria-current', 'step')
       const label = doc.createElement('span')

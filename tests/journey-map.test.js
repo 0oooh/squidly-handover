@@ -180,6 +180,20 @@ test('map ships editable vector artwork and is wired to success/reset, not card 
   assert.match(main, /onOpen: \(\) => \{ speech.cancel\(\); jelly.cancel\(\); finishPoke\(\) \}/)
 })
 
+test('the check of a finished step is drawn in the middle of its circle, not written as text', async () => {
+  const [path, css] = await Promise.all(['journey-path.js', 'journey-map.css'].map(name => readFile(new URL(`../src/${name}`, import.meta.url), 'utf8')))
+  const [, x, y, r, line] = path.match(/class="journey-done"[^>]*><circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"\/><path d="M([\d. ]+)"\/>/)
+  const numbers = line.split(' ').map(Number), points = numbers.flatMap((number, index) => index % 2 ? [] : [[number, numbers[index + 1]]])
+  const width = Number(css.match(/\.journey-done path \{[^}]*stroke-width: ([\d.]+)/)[1])
+  for (const [axis, centre] of [[0, Number(x)], [1, Number(y)]]) {
+    const values = points.map(point => point[axis])
+    assert.ok(Math.abs((Math.min(...values) + Math.max(...values)) / 2 - centre) <= .3, 'centred')
+  }
+  for (const [px, py] of points) assert.ok(Math.hypot(px - x, py - y) + width / 2 <= r * .75, 'with room around it')
+  assert.match(path, /step\.status === 'complete' \? doneBadge : ''/)
+  assert.doesNotMatch(css, /content: '✓'/)
+})
+
 test('lessons and original vector terrain share one camera with selectable chapter and step views', async () => {
   const map = await readFile(new URL('../src/journey-map.js', import.meta.url), 'utf8')
   const css = await readFile(new URL('../src/journey-map.css', import.meta.url), 'utf8')
