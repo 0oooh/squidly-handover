@@ -26,6 +26,7 @@ const inside = (root, path) => path === root || path.startsWith(`${root}${sep}`)
 createServer(async (request, response) => {
   try {
     const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname)
+    if (pathname.split('/').some(part => part.startsWith('.'))) throw new Error('Hidden path')
     const usesMascotRuntime = pathname.startsWith('/mascot/')
     const root = usesMascotRuntime ? mascotRoot : projectRoot
     const relative = usesMascotRuntime
@@ -39,7 +40,8 @@ createServer(async (request, response) => {
     response.writeHead(200, {
       'Content-Type': types[extname(finalPath)] ?? 'application/octet-stream',
       'Cache-Control': 'no-store',
-      'Cross-Origin-Resource-Policy': 'same-origin',
+      'Access-Control-Allow-Origin': '*',
+      'Cross-Origin-Resource-Policy': 'cross-origin',
     })
     response.end(contents)
   } catch {

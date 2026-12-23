@@ -1,0 +1,48 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Session layout check</title>
+<style>
+  body { margin: 8px; color: white; background: #171622; font: 16px sans-serif; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px }
+  section { position: relative; overflow: clip }
+  iframe { border: none; transform-origin: top left; display: block }
+  p { position: absolute; top: 0; margin: 0; background: #912a06; display: grid; place-items: center; pointer-events: none }
+</style>
+<script type="module">
+  const base = new URL('../dist/', location.href)
+  const html = await (await fetch(new URL('index.html', base))).text()
+  // Local snapshots only. No connection to a meeting or the platform.
+  const session = () => {
+    window.SquidlyAPI = {
+      addSessionInfoListener(cb) { cb({ user: 'participant' }) },
+      setGridSize() {}, firebaseSet() {},
+      firebaseOnValue(key, cb) {
+        cb(key === 'state' ? JSON.stringify({
+          v: 1, n: 1, by: 'local', time: Date.now(), at: 'play', task: 21, done: 21,
+          message: ['cave', null, 'compass', null, null], attempts: 0,
+        }) : null)
+      },
+    }
+  }
+  for (const [width, height, solo] of [[2026, 1216], [1440, 900], [900, 680], [1440, 900, true]]) {
+    const section = document.createElement('section')
+    section.append(width + ' x ' + height + (solo ? ' solo' : ' session'))
+    const frame = document.createElement('iframe')
+    frame.title = section.textContent
+    frame.width = width
+    frame.height = height
+    if (solo) frame.src = base
+    else frame.srcdoc = html.replace('<head>', '<head><base href="' + base + '"><script>(' + session + ')()<\/script>')
+    section.append(frame)
+    const exit = document.createElement('p')
+    if (!solo) { exit.textContent = 'Exit'; section.append(exit) }
+    document.body.append(section)
+    const fit = () => {
+      const scale = section.clientWidth / width
+      frame.style.transform = 'scale(' + scale + ')'
+      section.style.height = (height * scale + 20) + 'px'
+      exit.style.cssText = 'top: 18px;width:' + (width * scale / 14) + 'px;height:' + (height * scale / 12) + 'px'
+    }
+    fit()
+    window.addEventListener('resize', fit)
+  }
+</script>

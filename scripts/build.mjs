@@ -10,7 +10,8 @@ await rm(distRoot, { recursive: true, force: true })
 await mkdir(distRoot, { recursive: true })
 
 await Promise.all([
-  // Publish the approved presentation at /; its iframe runs the unchanged game.
+  cp(join(projectRoot, 'info.json'), join(distRoot, 'info.json')),
+  cp(join(projectRoot, 'index.html'), join(distRoot, 'index.html')),
   cp(join(projectRoot, 'index.html'), join(distRoot, 'game.html')),
   cp(join(projectRoot, 'ui-preview.css'), join(distRoot, 'ui-preview.css')),
   cp(join(projectRoot, 'ui-preview-controls.js'), join(distRoot, 'ui-preview-controls.js')),
@@ -26,9 +27,6 @@ const presentation = (await readFile(join(projectRoot, 'ui-preview.html'), 'utf8
   .replace('<title>Squidly — UI preview</title>', '<title>Squidly — Guide Me Home</title>')
   .replace('title="Squidly game — proposed UI"', 'title="Squidly — Guide Me Home"')
   .replace("frame.src = './index.html'", "frame.src = './game.html'")
-await Promise.all([
-  writeFile(join(distRoot, 'index.html'), presentation),
-  writeFile(join(distRoot, 'ui-preview.html'), presentation),
-])
+await writeFile(join(distRoot, 'ui-preview.html'), presentation)
 
 console.log('Built Guide Me Home prototype into dist/')

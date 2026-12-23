@@ -65,7 +65,9 @@ export const createGameAudio = (win = window) => {
       const gain = context.createGain()
       gain.gain.value = 0
       gain.connect(musicGain)
-      const media = new win.Audio()
+      // The session's Audio constructor already creates a media source.
+      const media = doc.createElement('audio')
+      media.crossOrigin = 'anonymous'
       media.preload = 'none'
       media.loop = true
       const { file, fallback } = musicTracks[mode]

@@ -14,7 +14,7 @@ The game combines speech-bubble dialogue, environmental animation and chapter-tr
 
 Each message task shows seven authored choices: all required words and at least two distractors. [Chapter data](src/chapter-data.js) defines each task’s choices and the chapter’s full vocabulary. Cards retain category order and stay unchanged during a task; the selection changes only between tasks. Seven is a prototype layout choice, not a clinical threshold. Cards support selection and dragging. These are proposed communication practice opportunities, not claims of clinical effectiveness. The final retelling is not automatically scored; picture-support fading and clinician validation remain future work.
 
-The four mini-games (added after the second user test) are the arcade part of the adventure. Each takes the whole scene, with no window around it, and is one short round: the task’s instructions stay where a message task shows them, a bar or a few small lights show what is left, and a lost round offers Try again (and, for the timed ride through the reef, Skip). A round lost before is replayed a little gentler, and a game stands still while the map, the menu or the chapter checklist is open. They are played with a mouse, a finger or the keyboard (arrow keys, Space and Enter). They need no message, so they are play between message tasks rather than communication practice, and their timing will not suit every access method; the map can jump past one. The shared frame is in [minigames.js](src/minigames.js), the games in [arcade-games.js](src/arcade-games.js), their rules and every number that sets their difficulty in [minigame-logic.js](src/minigame-logic.js), and their sounds are made by [make-sfx.mjs](scripts/make-sfx.mjs).
+The four mini-games (added after the second user test) are the arcade part of the adventure. Each takes the whole scene, with no window around it, and is one short round: the task’s instructions stay where a message task shows them, a bar or a few small lights show what is left, and a lost round offers Try again (and, for the timed ride through the reef, Skip). A round lost before is replayed a little gentler, and in solo play a game stands still while the map, the menu or the chapter checklist is open. They are played with a mouse, a finger or the keyboard (arrow keys, Space and Enter). They need no message, so they are play between message tasks rather than communication practice, and their timing will not suit every access method; the map can jump past one. The shared frame is in [minigames.js](src/minigames.js), the games in [arcade-games.js](src/arcade-games.js), their rules and every number that sets their difficulty in [minigame-logic.js](src/minigame-logic.js), and their sounds are made by [make-sfx.mjs](scripts/make-sfx.mjs).
 
 ## Getting started
 
@@ -49,6 +49,12 @@ npm run dev
 ```
 
 Open <http://127.0.0.1:4182>.
+
+## Squidly sessions
+
+Run `PORT=5501 node dev-server.mjs` before opening a session in Chrome. Choose **Apps / Development / Local 5501**. For a two-player check, open the invite in an incognito window on the same computer. Both windows need access to the local server. To preview the built game at three session sizes and compare it with solo play, run `npm run build` and open <http://127.0.0.1:5501/tests/preview-session.html>.
+
+Either player can continue the story, edit a message, start a map activity or control reading and volume. Browsing the map is private. The shared round keeps running while a player looks at the map or menu. The player who solves the maze or retries the ride controls its turns. In a session, Space is reserved for switch selection. Use Enter to advance dialogue.
 
 ## Recorded voice
 

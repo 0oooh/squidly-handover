@@ -72,18 +72,22 @@ export const shotDisplayDuration = shot => shot.caption
   ? Math.max(shot.duration, 3400 + shot.caption.trim().split(/\s+/).length * 360)
   : shot.duration
 
-export const playShots = async (shots, { isCurrent, show, sound, wait }) => {
+export const playShots = async (shots, { isCurrent, show, sound, wait, offset = 0 }) => {
   for (const shot of shots) {
     if (!isCurrent()) return false
+    const duration = shotDisplayDuration(shot)
+    if (offset >= duration) { offset -= duration; continue }
     show(shot)
-    let elapsed = 0
+    let elapsed = offset
+    offset = 0
     for (const cue of shot.cues) {
+      if (cue.at < elapsed) continue
       await wait(cue.at - elapsed)
       if (!isCurrent()) return false
       sound(cue.sound)
       elapsed = cue.at
     }
-    await wait(shotDisplayDuration(shot) - elapsed)
+    await wait(duration - elapsed)
   }
   return isCurrent()
 }

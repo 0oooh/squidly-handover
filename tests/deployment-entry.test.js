@@ -14,20 +14,27 @@ test('direct and embedded dialogue use the same centred chevron regardless of th
   assert.doesNotMatch(wrapper, /#continue-button/)
 })
 
-test('the production build includes the approved presentation and keeps the game iframe separate', async () => {
+test('the app entry loads the game directly with its metadata and keeps the preview separate', async () => {
   const read = path => readFile(new URL(`../${path}`, import.meta.url), 'utf8')
   const [build, presentation, game] = await Promise.all([read('scripts/build.mjs'), read('ui-preview.html'), read('index.html')])
   assert.match(build, /'index\.html'\), join\(distRoot, 'game\.html'\)/)
   for (const path of ['ui-preview.css', 'ui-preview-controls.js']) {
     assert.ok(build.includes(`cp(join(projectRoot, '${path}'), join(distRoot, '${path}'))`))
-    // Both direct local play and the deployed iframe get exactly one menu.
+    // Direct and embedded play get exactly one menu.
     assert.equal(game.split(`"./${path}"`).length, 2)
     assert.ok(!presentation.includes(`'./${path}'`))
   }
   // A source template change must not silently turn the published iframe recursive.
   assert.equal(presentation.split("frame.src = './index.html'").length, 2)
   assert.ok(build.includes(`.replace("frame.src = './index.html'", "frame.src = './game.html'")`))
-  assert.match(build, /writeFile\(join\(distRoot, 'index\.html'\), presentation\)/)
+  assert.doesNotMatch(build, /writeFile\(join\(distRoot, 'index\.html'/)
+  assert.doesNotMatch(game, /<iframe/)
+  for (const path of ['index.html', 'info.json']) {
+    assert.ok(build.includes(`cp(join(projectRoot, '${path}'), join(distRoot, '${path}'))`))
+  }
+  const info = JSON.parse(await read('info.json'))
+  for (const key of ['name', 'title', 'subtitle', 'version', 'description', 'author', 'icon']) assert.ok(info[key])
+  assert.match(await read(info.icon), /<svg/)
 })
 
 test('the game entry loads the clinician and settings menu, not just the preview wrapper', async () => {

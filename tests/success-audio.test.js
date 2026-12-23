@@ -14,7 +14,7 @@ const run = async (index, { reset = false, reduced = false, correct = true } = {
   let time = 0
   const sounds = [], transitions = [], left = [], music = []
   const context = {
-    busy: false, state: { challengeIndex: index, message: [], attempts: 1 }, cinematicRun: 0,
+    publish() {}, busy: false, state: { challengeIndex: index, message: [], attempts: 1 }, cinematicRun: 0,
     reducedMotion: reduced, challenges, feedbackLine: '',
     playRockAction, playPropAction, hideDialogue() {},
     speech: { cancel() {} }, jelly: { cancel() {} }, clearReactions() {},

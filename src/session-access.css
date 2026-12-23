@@ -1,0 +1,68 @@
+/* Reserve the platform's first grid cell for Exit. */
+.in-session .hud-header { padding-left: calc(100vw / 14 + 12px); }
+.in-session .journey-context { left: calc(100vw / 14 + 12px); }
+.in-session .chapter-goals { top: max(88px, calc(100dvh / 12 + 8px)); }
+@media (max-width: 480px) {
+  .in-session .brand span { display: none; }
+  .in-session .journey-context { top: calc(100dvh / 12 + 8px); left: 12px; }
+}
+.in-session access-button {
+  display: inline-grid;
+  min-width: 0;
+  min-height: 0;
+  vertical-align: middle;
+}
+.in-session access-button:has(> [hidden]) { display: none; }
+.in-session access-button:has(> :disabled, > [aria-disabled="true"]),
+.in-session access-button > :is(:disabled, [aria-disabled="true"]) { pointer-events: none; }
+.in-session #game[data-phase="cinematic"] access-button:has(> .skip-button) { z-index: 45; }
+.in-session access-button[hover] > button {
+  outline: 4px solid #ffda62 !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 8px #162442 !important;
+}
+.in-session access-button:has(> .brand) { justify-self: start; }
+.in-session access-button:has(> .game-menu-item) { display: grid; width: 100%; }
+.in-session .message-slot access-button { width: 100%; height: 100%; }
+.in-session #game access-button > :is(.pairs-card, .pipe-tile) { grid-area: 1 / 1 !important; width: 100%; }
+.in-session access-button:has(> .start-play) {
+  position: absolute; left: 50%; top: 77.889%; translate: -50% -50%;
+  width: max(56px, 10.375%); aspect-ratio: 1;
+}
+@media (max-aspect-ratio: 11/10) {
+  .in-session access-button:has(> .start-play) { top: 80%; width: min(30vw, 14dvh); }
+}
+.in-session access-button > .start-play { position: static; translate: none; width: 100%; }
+.in-session access-button:has(> .journey-map-toggle, > .skip-button, > .sound-start) {
+  position: absolute; right: max(clamp(16px, 3vw, 42px), env(safe-area-inset-right)); top: 80px; z-index: 35;
+}
+.in-session access-button:has(> .journey-map-toggle) { z-index: 40; top: max(17px, env(safe-area-inset-top)); margin-right: 62px; }
+.in-session access-button:has(> .sound-start) { z-index: 50; top: 134px; }
+.in-session access-button > :is(.journey-map-toggle, .skip-button, .sound-start) { position: static; }
+.in-session access-button:has(> .journey-chapter) { position: absolute; transform: translate(-50%, -260px); }
+.in-session access-button > .journey-chapter { position: relative; transform: none; left: auto !important; top: auto !important; }
+.in-session .journey-navigation access-button { max-width: 45%; }
+.in-session .journey-navigation button { max-width: 100%; }
+.in-session :is(.journey-context, .journey-lesson) access-button { display: grid; width: fit-content; }
+.in-session .journey-lesson access-button { margin-inline: auto; }
+
+/* In tall frames keep the cave mouth inside the visible crop. */
+.in-session #game[data-game="cave"] .background { background-position: 76% 50%; }
+.in-session .cave-area, .in-session .maze-area, .in-session access-button:has(> .ride-target) { position: absolute; }
+.in-session .cave-area { translate: -50% -50%; border-radius: 50%; }
+.in-session .maze-area { width: calc(100% / var(--columns)); height: calc(100% / var(--rows)); }
+.in-session access-button:has(> .ride-target) { inset: 0; }
+.in-session :is(.cave-area, .maze-area) access-button,
+.in-session :is(.cave-area, .maze-area) button,
+.in-session .ride-target {
+  display: block; width: 100%; height: 100%; background: transparent; border: 0; padding: 0; cursor: inherit;
+}
+
+/* Fit all seven choices in a split session without horizontal dragging. */
+@media (min-width: 720px) and (max-width: 1040px) {
+  .in-session #game .aac-console { --card-width: calc((100cqw - 56px) / 7); }
+  .in-session #game #aac-grid.fixed-aac-board { grid-auto-columns: minmax(0, 1fr); }
+}
+@media (max-width: 1180px) and (max-height: 780px) {
+  .in-session #game[data-phase="play"] .mascot { top: 26%; }
+}

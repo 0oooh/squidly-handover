@@ -210,7 +210,7 @@ document.addEventListener('pointermove', event => {
   const gridRect = grid.getBoundingClientRect()
   const left = gridRect.left + card.offsetLeft - grid.scrollLeft
   const top = gridRect.top + card.offsetTop - grid.scrollTop
-  const row = [...grid.children].filter(item => Math.abs(item.offsetTop - card.offsetTop) < 4)
+  const row = [...grid.querySelectorAll('.aac-cell')].filter(item => Math.abs(item.offsetTop - card.offsetTop) < 4)
   const dock = dockRow(row.map(item => item.offsetWidth), row.indexOf(card), row.map(item => !item.disabled))
   row.forEach((item, index) => moveCard(item, dock[index].hover,
     item === card ? -clamp((event.clientY - top) / card.offsetHeight * 2 - 1) * 3 : 0,

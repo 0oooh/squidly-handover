@@ -38,6 +38,8 @@ import { attachMessageHint } from './message-hint.js'
 import { createFollowThrough, rigPosition } from './follow-through.js'
 import { attachMessageCaption } from './message-caption.js'
 import { slotRole } from './slot-roles.js'
+import { attachAccess } from './session-access.js'
+import { connectSession, shareSound, validState } from './session-sync.js'
 import { attachMinigames } from './minigames.js'
 
 const elements = {
@@ -105,6 +107,16 @@ attachGateReveal(elements.game)
 const symbolSet = createSymbolSetChoice()
 export { mascot, audio, symbolSet, voiceReady }
 let gameStarted = false
+let send, sharedRound
+const publish = (act = '') => {
+  if (!send) return
+  const at = elements.game.dataset.phase
+  send('state', {
+    at, task: state.challengeIndex, done: completedMessages, message: state.message, attempts: state.attempts, act,
+    scene: at === 'cinematic' ? cinematicDestination : cutsceneName, line: cutsceneIndex,
+    round: at === 'game' ? sharedRound.data : undefined,
+  })
+}
 // After Play, retain a recovery control if the browser still blocks sound.
 const soundStart = document.querySelector('#sound-start')
 audio.subscribe((settings, error, playback) => { soundStart.hidden = !gameStarted || !settings.music || playback !== 'blocked' })
@@ -155,6 +167,7 @@ const messageTools = attachMessageTools({
   onEdit: next => {
     state = next
     renderChallenge()
+    publish()
     audio.play('card-remove')
     gameFocus.move(elements.grid.querySelector('button:not(:disabled)'))
   },
@@ -427,16 +440,17 @@ const advanceCutsceneBeat = () => {
   cutsceneIndex += 1
   if (cutsceneIndex >= cutscenes[cutsceneName].length) finishCutscene()
   else showCutsceneBeat()
+  publish()
 }
 
-const startCutscene = (name, restartScene = false) => {
+const startCutscene = (name, restartScene = false, line = 0) => {
   speech.cancel()
   jelly.cancel()
   clearReactions()
   minigames.stop()
   busy = false
   cutsceneName = name
-  cutsceneIndex = 0
+  cutsceneIndex = line
   const opening = chapters.findIndex(chapter => chapter.openingCutscene === name)
   if (opening >= 0) {
     chapterGoals.show(opening)
@@ -486,7 +500,7 @@ const enterLaterChapter = number => {
   startCutscene(`chapter${number}-opening`)
 }
 
-const playChapterCinematic = async destination => {
+const playChapterCinematic = async (destination, offset = 0) => {
   const run = ++cinematicRun
   const transition = chapterTransitions[destination]
   cinematicDestination = destination
@@ -506,6 +520,7 @@ const playChapterCinematic = async destination => {
   elements.cinematicName.textContent = transition.title
   gameFocus.move(elements.skipButton)
   const finished = await playShots(transition.shots, {
+    offset,
     isCurrent: () => run === cinematicRun,
     wait,
     sound: name => audio.play(name),
@@ -531,7 +546,7 @@ const playChapterCinematic = async destination => {
   }
 }
 
-const playChapterTransition = () => playChapterCinematic('chapter2')
+const playChapterTransition = offset => playChapterCinematic('chapter2', offset)
 const playChapterThreeTransition = () => playChapterCinematic('chapter3')
 
 const skipCurrentCutscene = () => {
@@ -543,6 +558,7 @@ const skipCurrentCutscene = () => {
     else enterChapterTwo()
   }
   else finishCutscene()
+  publish()
 }
 
 const picture = card => cardPicture(symbolSet.value, card.id, challenges[state.challengeIndex].chapterIndex)
@@ -561,6 +577,7 @@ const cardMarkup = card => card.story
   `
 
 const minigames = attachMinigames({
+  getSharedRound: () => sharedRound,
   game: elements.game, stage: document.querySelector('#minigame-stage'), layer: document.querySelector('#minigame'),
   audio, reducedMotion,
   speak: word => speech.speak(word),
@@ -588,6 +605,7 @@ const dropCardAt = (cardId, messageIndex) => {
   if (next === state) return
   state = next
   renderChallenge()
+  publish()
   audio.play('card-place')
   speech.speak(cards[cardId].label.toLowerCase())
 }
@@ -731,6 +749,7 @@ const renderMessage = (wrongIndices = []) => {
       button.addEventListener('click', () => {
         if (busy || performance.now() < suppressCardClickUntil) return
         state = removeCard(state, index)
+        publish()
         audio.play('card-remove')
         renderChallenge()
         speech.speak(card.label.toLowerCase())
@@ -774,6 +793,7 @@ const renderGrid = () => {
       if (next === state) return
       state = next
       renderChallenge()
+      publish()
       audio.play('card-place')
       speech.speak(card.label.toLowerCase())
     })
@@ -823,6 +843,10 @@ const playMinigame = challenge => {
   renderWords(elements.challengePrompt, challenge.prompt)
   renderWords(elements.challengeHint, challenge.hint)
   mascot.play('curious')
+  if (sharedRound) {
+    sharedRound.data = sharedRound.incoming ?? { seed: crypto.getRandomValues(new Uint32Array(1))[0], try: 0 }
+    sharedRound.incoming = null
+  }
   minigames.start(challenge, () => completeMinigame(challenge))
 }
 
@@ -853,6 +877,7 @@ const submitMessage = async () => {
   speech.cancel()
   jelly.cancel()
   clearReactions()
+  publish('do')
   const result = checkMessage(state)
   state = result.state
   if (!result.correct) {
@@ -931,14 +956,14 @@ const celebrate = async (challenge, actionRun) => {
   return true
 }
 
-const finishTask = challenge => {
+const finishTask = (challenge, offset = 0) => {
   hideActionDialogue()
 
   completedMessages = state.challengeIndex + 1
 
   const nextState = advanceChallenge(state)
   if (nextState) state = nextState
-  if (challenge.nextCutscene === 'chapter-transition') playChapterTransition()
+  if (challenge.nextCutscene === 'chapter-transition') playChapterTransition(offset)
   else startCutscene(challenge.nextCutscene)
 }
 
@@ -1003,11 +1028,13 @@ const restartChapter = () => {
   elements.progressBar.style.width = '0%'
   elements.progressLabel.textContent = 'Into the Cave'
   playChapterCinematic('chapter1')
+  publish()
 }
 
 elements.continueButton.addEventListener('click', advanceCutsceneBeat)
 // A line of dialogue also goes on with Enter or Space, so its arrow need not be clicked or tabbed to.
 document.addEventListener('keydown', event => {
+  if (send && event.key === ' ') return
   if (!isFreePress(event) || elements.dialogue.hidden || elements.continueButton.hidden || elements.game.inert ||
     document.querySelector('dialog[open], #game-menu-panel:not([hidden])')) return
   event.preventDefault()
@@ -1027,6 +1054,7 @@ mascotHost.addEventListener('click', event => {
   if (event.detail === 0 || event.target.closest('path') || event.target === mascotHost) pokeSquidly()
 })
 mascotHost.addEventListener('keydown', event => {
+  if (send && event.key === ' ') return
   if ((event.key === 'Enter' || event.key === ' ') && !event.repeat) {
     event.preventDefault()
     pokeSquidly()
@@ -1048,6 +1076,7 @@ const startChapterFromMap = chapterIndex => {
   elements.complete.hidden = true
   updateChapterHeader(challenges[firstTask])
   playChapterCinematic(`chapter${chapterIndex + 1}`)
+  publish('map')
 }
 
 const startLessonFromMap = challengeIndex => {
@@ -1069,9 +1098,10 @@ const startLessonFromMap = challengeIndex => {
   elements.cinematic.hidden = true
   elements.complete.hidden = true
   startChallenge()
+  publish('map')
 }
 
-attachJourneyMap({
+const journey = attachJourneyMap({
   game: elements.game,
   getCharacterImage: () => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(mascot.exportSvg())}`,
   devMode: journeyDevEnabled(location),
@@ -1095,5 +1125,92 @@ attachStartScreen({
     audio.setMusic('cinematic')
     audio.unlock()
   },
-  start: () => playChapterCinematic('chapter1'),
+  start: () => {
+    if (elements.game.dataset.phase !== 'ready') return
+    playChapterCinematic('chapter1')
+    publish()
+  },
 })
+
+const receiveState = (value, initial) => {
+  if (!validState(value)) return
+  const { at, task, done, message, attempts, scene, line, act, round } = value
+  const age = Math.max(0, Date.now() - value.time)
+  const same = task === state.challengeIndex && at === elements.game.dataset.phase
+  if (!gameStarted || elements.game.inert) {
+    gameStarted = true
+    document.querySelector('#start-screen').hidden = true
+    elements.game.inert = false
+    audio.setMusic(at === 'cinematic' ? 'cinematic' : musicForChallenge(challenges[task]))
+    audio.unlock()
+  }
+  if (same && at === 'game' && act !== 'map') {
+    const current = sharedRound.data
+    if (round.try < current.try) return
+    if (current.seed === round.seed && current.try === round.try && minigames.sync(round)) return
+  }
+  if (act === 'map' && 'mapOpen' in elements.game.dataset) journey.close()
+  // Rebuilding a card under an active drag can detach its pointer handlers.
+  if (touchDrag || draggedCardId) {
+    touchDrag?.ghost?.remove()
+    touchDrag = draggedCardId = null
+    suppressCardClickUntil = 0
+    clearDropTarget()
+  }
+  const previous = same ? state.message : []
+  state = { ...createChapterState(task), message, attempts }
+  completedMessages = done
+  if (!same || at !== 'play') {
+    cinematicRun += 1
+    busy = false
+    speech.cancel()
+    jelly.cancel()
+    clearReactions()
+    hideDialogue()
+    minigames.stop()
+    messageHint.reset()
+    elements.complete.hidden = elements.cinematic.hidden = elements.skipButton.hidden = true
+    updateChapterHeader(challenges[task])
+  }
+  if (at === 'cinematic') { playChapterCinematic(scene, age); return }
+  if (at === 'complete') {
+    elements.messageHud.hidden = true
+    setScene(cutscenes['journey-retelling'].at(-1).scene)
+    showChapterComplete()
+    return
+  }
+  if (at === 'cutscene') {
+    audio.setMusic('game')
+    if (same && scene === cutsceneName) {
+      cutsceneIndex = line
+      showCutsceneBeat()
+      return
+    }
+    startCutscene(scene, false, line)
+    return
+  }
+  if (at === 'game') sharedRound.incoming = round
+  if (same && at === 'play' && act !== 'map') renderChallenge()
+  else startChallenge()
+  if (act === 'do') {
+    if (initial && age > 2000 && checkMessage(state).correct) finishTask(challenges[task], age - 1800)
+    else submitMessage()
+  } else if (same && at === 'play' && !act) {
+    const id = message.find((id, i) => id && id !== previous[i])
+    const removed = previous.find(id => id && !message.includes(id))
+    speech.cancel()
+    audio.play(id ? 'card-place' : 'card-remove')
+    if (id || removed) speech.speak(cards[id || removed].label.toLowerCase())
+  }
+}
+
+if (window.SquidlyAPI) {
+  const api = window.SquidlyAPI
+  attachAccess(api, document)
+  sharedRound = { publish: () => publish() }
+  api.addSessionInfoListener(info => { sharedRound.role = info.user })
+  const context = () => [state.challengeIndex, elements.game.dataset.phase,
+    elements.game.dataset.phase === 'cutscene' ? cutsceneName + cutsceneIndex : '', ...state.message].join('/')
+  const sound = shareSound(audio, speech, document, context, (...args) => send?.(...args))
+  send = connectSession(api, { ...sound, state: receiveState })
+}

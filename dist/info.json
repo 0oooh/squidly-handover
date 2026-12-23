@@ -1,0 +1,9 @@
+{
+  "name": "guide-me-home",
+  "title": "Guide Me Home",
+  "subtitle": "An underwater AAC adventure",
+  "version": "0.1.0",
+  "description": "Build messages with picture cards and help Squidly find the way home together.",
+  "author": "Squidly",
+  "icon": "public/start-squidly.svg"
+}

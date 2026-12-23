@@ -1,3 +1,4 @@
+import { retryRound, sessionRandom } from './session-sync.js'
 import { games } from './arcade-games.js'
 
 // A mini-game takes the whole scene, with no window around it: the task's
@@ -16,7 +17,7 @@ const icons = {
 // and starts.
 const createClock = (win, isPaused, onPause) => {
   const timers = new Set(), watchers = new Set()
-  let last = win.performance.now(), frame = 0, paused = false
+  let last = win.performance.now(), frame = 0, paused = false, stopped = false
   const tick = now => {
     const elapsed = Math.min(100, now - last)
     last = now
@@ -28,7 +29,7 @@ const createClock = (win, isPaused, onPause) => {
       }
       for (const watch of [...watchers]) watch(elapsed / 1000)
     }
-    frame = win.requestAnimationFrame(tick)
+    if (!stopped) frame = win.requestAnimationFrame(tick)
   }
   frame = win.requestAnimationFrame(tick)
   return {
@@ -36,7 +37,7 @@ const createClock = (win, isPaused, onPause) => {
     after: (ms, run) => { const timer = { left: ms, run }; timers.add(timer); return () => timers.delete(timer) },
     // Calls run(seconds since the last frame) on every frame.
     every: run => { watchers.add(run); return () => watchers.delete(run) },
-    stop: () => { timers.clear(); watchers.clear(); win.cancelAnimationFrame(frame) },
+    stop: () => { stopped = true; timers.clear(); watchers.clear(); win.cancelAnimationFrame(frame) },
   }
 }
 
@@ -66,8 +67,13 @@ const open = ({ game, stage, layer, challenge, clock, isPaused, audio, reducedMo
   const field = find('.minigame-field'), lights = find('.minigame-lights'), time = find('.minigame-time'), askBox = find('.minigame-ask')
   const [askButton, skipButton] = askBox?.querySelectorAll('button') ?? []
   // bank is whatever a game keeps from one try to the next.
+  const shared = tools.getSharedRound?.()
   const bank = {}
-  let state = 'playing', fails = 0, round = null, pending = null, stopTime = null
+  const update = shared && (change => {
+    shared.data = { ...shared.data, ...change }
+    shared.publish()
+  })
+  let state = 'playing', fails = shared?.data.try ?? 0, round = null, pending = null, stopTime = null
 
   const enter = next => { state = host.dataset.state = next }
   const sfx = (name, rate) => audio.play(name, rate)
@@ -100,7 +106,7 @@ const open = ({ game, stage, layer, challenge, clock, isPaused, audio, reducedMo
     // The bar, full and waiting for the first move.
     ready() { time.hidden = false; time.style.setProperty('--left', 1) },
     // The bar runs out. The last seconds turn red and tick.
-    time(seconds, onEnd) {
+    time(seconds, onEnd, started) {
       meter.stop()
       let left = seconds
       const draw = () => {
@@ -111,7 +117,7 @@ const open = ({ game, stage, layer, challenge, clock, isPaused, audio, reducedMo
       draw()
       stopTime = clock.every(elapsed => {
         const before = Math.ceil(left)
-        left = Math.max(0, left - elapsed)
+        left = Math.max(0, started ? seconds - Math.max(0, Date.now() - started) / 1000 : left - elapsed)
         if (left > 0 && left <= 5 && Math.ceil(left) < before) sfx('tick')
         draw()
         if (!left) { meter.stop(); onEnd() }
@@ -139,6 +145,15 @@ const open = ({ game, stage, layer, challenge, clock, isPaused, audio, reducedMo
     pending = null
     askBox.hidden = true
     enter('playing')
+    if (shared) {
+      say('')
+      time.classList.remove('is-low')
+      if (run === clear) update({ left: 0, skipped: true })
+      else {
+        shared.data = retryRound(shared.data.seed, fails, bank, shared.role)
+        shared.publish()
+      }
+    }
     run()
   }
   const build = () => {
@@ -155,6 +170,7 @@ const open = ({ game, stage, layer, challenge, clock, isPaused, audio, reducedMo
     if (!host.contains(doc.activeElement)) doc.activeElement?.blur()
     round = spec.round({
       game, stage, field, clock, meter, sfx, say, shake, burst, onPress, clear, fail, bank, focus, reducedMotion,
+      shared, update, random: shared && sessionRandom(shared.data.seed),
       live: () => state === 'playing' && !isPaused(),
       // A round lost before is played a little gentler: 0, 1 or 2.
       ease: Math.min(fails, 2), challenge, ...tools,
@@ -181,6 +197,7 @@ const open = ({ game, stage, layer, challenge, clock, isPaused, audio, reducedMo
   askButton?.addEventListener('click', () => answer())
   skipButton?.addEventListener('click', () => answer(clear))
   const onKey = event => {
+    if (shared && (event.defaultPrevented || event.key === ' ')) return
     if (isPaused() || event.metaKey || event.ctrlKey || event.altKey) return
     const press = event.key === ' ' || event.key === 'Enter'
     // A button outside the game (the map, the menu, read aloud) answers its own Space and Enter.
@@ -199,7 +216,14 @@ const open = ({ game, stage, layer, challenge, clock, isPaused, audio, reducedMo
 
   sfx('swim')
   build()
-  return () => { doc.removeEventListener('keydown', onKey); round?.stop() }
+  const sync = data => {
+    if (state === 'cleared') return
+    shared.data = data
+    if (data.skipped) { enter('playing'); askBox.hidden = true; clear(); return }
+    round.sync?.(data)
+  }
+  if (shared) sync(shared.data)
+  return { sync, close() { doc.removeEventListener('keydown', onKey); round?.stop() } }
 }
 
 // One mini-game at a time: the cave search in `stage`, inside the world, and
@@ -210,7 +234,7 @@ export const attachMinigames = ({ game, stage, layer, isPaused = () => false, ..
   const stop = () => {
     if (!current) return
     current.clock.stop()
-    current.close()
+    current.session.close()
     current = null
     delete game.dataset.game
     for (const host of [stage, layer]) {
@@ -222,12 +246,25 @@ export const attachMinigames = ({ game, stage, layer, isPaused = () => false, ..
   }
   return {
     stop,
+    sync(data) {
+      const previous = tools.getSharedRound().data
+      // A conflicting flip or an already expired timer requires a clean replay.
+      if (previous.flips?.some((card, i) => card !== data.flips?.[i]) ||
+        (previous.rideAt && previous.rideAt !== data.rideAt) ||
+        (layer.dataset.state === 'waiting' && !data.skipped)) return false
+      current?.session.sync(data)
+      return true
+    },
     start(challenge, done) {
       stop()
-      const clock = createClock(win, isPaused, paused => { for (const host of [stage, layer]) host.classList.toggle('is-paused', paused) })
+      // Opening a private map must not stop the other player's clock.
+      const paused = tools.getSharedRound?.() ? () => false : isPaused
+      const clock = createClock(win, paused, value => {
+        for (const host of [stage, layer]) host.classList.toggle('is-paused', value)
+      })
       game.dataset.game = challenge.game
       current = { clock }
-      current.close = open({ game, stage, layer, challenge, clock, isPaused, ...tools, done: () => { if (current?.clock === clock) done() } })
+      current.session = open({ game, stage, layer, challenge, clock, isPaused, ...tools, done: () => { if (current?.clock === clock) done() } })
     },
   }
 }

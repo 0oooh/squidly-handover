@@ -43,13 +43,14 @@ const setup = ({ blocked = false, delayed = false, suspended = false, vorbis = t
           linearRampToValueAtTime(v, t) { values.push(v); values.events.push(['ramp', v, t]) },
         } }; gains.push(values); return gain
       }
-      createMediaElementSource() { return { connect() {} } }
+      createMediaElementSource(element) { assert.equal(element.crossOrigin, 'anonymous'); return { connect() {} } }
       decodeAudioData() { return new Promise(resolve => resolves.push(resolve)) }
       createBufferSource() { const source = { started: false, stopped: false, connect() {}, disconnect() {}, start() { this.started = true }, stop() { this.stopped = true } }; nodes.push(source); return source }
       suspend() { suspends++; return Promise.resolve() }
       resume() { this.state = 'running'; return Promise.resolve() }
     },
   }
+  doc.createElement = tag => { assert.equal(tag, 'audio'); return new win.Audio() }
   const audio = createGameAudio(win)
   const loaded = async () => { await new Promise(resolve => setImmediate(resolve)); resolves.forEach(resolve => resolve({})); resolves = []; await new Promise(resolve => setImmediate(resolve)) }
   return { audio, doc, events, nodes, gains, stored, loaded, media, timers, pendingMusic,
